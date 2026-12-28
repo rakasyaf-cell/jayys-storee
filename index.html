@@ -90,16 +90,7 @@ tailwind.config = {
         class="flex-1 bg-base border border-line rounded-lg px-4 py-3 text-sm font-mono placeholder:text-muted/60 transition">
       <button id="checkBtn" class="btn-lime font-semibold text-sm rounded-lg px-5 py-3">Cek Akun</button>
     </div>
-    <div id="accountResult" class="mt-4 hidden">
-      <div class="flex items-center gap-4 rounded-xl border border-lime/30 bg-lime/5 p-4">
-        <img id="avatarImg" src="" alt="avatar" class="w-14 h-14 rounded-full border-2 border-lime object-cover bg-base">
-        <div class="min-w-0">
-          <p id="displayName" class="font-semibold truncate"></p>
-          <p id="handleName" class="font-mono text-sm text-muted truncate"></p>
-          <p class="text-xs text-lime font-mono mt-1">✓ AKUN TERKONFIRMASI</p>
-        </div>
-      </div>
-    </div>
+    <div id="accountResult" class="mt-4 hidden"></div>
   </section>
 
   <!-- STEP 2 -->
@@ -331,29 +322,36 @@ $('checkBtn').addEventListener('click', async () => {
 async function checkAccount(name) {
   let user = null;
   try {
-    const r1 = await fetch('https://users.roblox.com/v1/usernames/users', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ usernames: [name], excludeBannedUsers: false })
-    });
-    const d1 = await r1.json();
-    if (d1.data && d1.data.length) user = d1.data[0];
+    const r = await fetch('/api/roblox?username=' + encodeURIComponent(name));
+    const d = await r.json();
+    if (d && d.success) user = d;
+  } catch(e) { /* proxy tidak tersedia → fallback DiceBear */ }
 
-    if (user) {
-      try {
-        const r2 = await fetch(`https://thumbnails.roblox.com/v1/users/avatar-headshot?userIds=${user.id}&size=150x150&format=Png&isCircular=false`);
-        const d2 = await r2.json();
-        if (d2.data && d2.data[0] && d2.data[0].state === 'Completed') user.avatar = d2.data[0].imageUrl;
-      } catch(e){}
-    }
-  } catch(e) { /* CORS blocked → fallback */ }
+  if (!user) {
+    // Username memang tidak ditemukan di Roblox (atau proxy error) → kartu gagal
+    const notFoundCard = `
+      <div class="rounded-xl border border-red-500/40 bg-red-500/5 p-4">
+        <p class="font-semibold text-red-400 text-sm">✗ Akun tidak ditemukan</p>
+        <p class="text-xs text-muted mt-1 font-mono">Username "${name}" tidak terdaftar di Roblox atau terjadi gangguan server. Coba periksa ejaan username kamu.</p>
+      </div>`;
+    $('accountResult').innerHTML = notFoundCard;
+    $('accountResult').classList.remove('hidden');
+    state.username = null;
+    updateOrder(state.robux || 100);
+    return;
+  }
 
-  if (!user) user = { name, displayName: name.charAt(0).toUpperCase() + name.slice(1), avatar: null, fallback: true };
-
-  state.username = user.name;
-  $('displayName').textContent = user.displayName;
-  $('handleName').textContent = '@' + user.name + (user.fallback ? ' • mode offline (API diblokir CORS)' : '');
-  $('avatarImg').src = user.avatar || `https://api.dicebear.com/9.x/bottts/svg?seed=${encodeURIComponent(user.name)}&backgroundColor=A3E635`;
+  state.username = user.username;
+  $('accountResult').innerHTML = `
+    <div class="flex items-center gap-4 rounded-xl border border-lime/30 bg-lime/5 p-4">
+      <img src="${user.avatarUrl || `https://api.dicebear.com/9.x/bottts/svg?seed=${encodeURIComponent(user.username)}&backgroundColor=A3E635`}"
+        alt="avatar" class="w-14 h-14 rounded-full border-2 border-lime object-cover bg-base">
+      <div class="min-w-0">
+        <p class="font-semibold truncate">${user.displayName}</p>
+        <p class="font-mono text-sm text-muted truncate">@${user.username} • ID ${user.id}</p>
+        <p class="text-xs text-lime font-mono mt-1">✓ AKUN TERKONFIRMASI</p>
+      </div>
+    </div>`;
   $('accountResult').classList.remove('hidden');
   updateOrder(state.robux || 100);
 }
