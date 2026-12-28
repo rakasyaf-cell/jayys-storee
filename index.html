@@ -232,7 +232,7 @@ tailwind.config = {
         <div class="flex justify-between"><span class="text-muted">Status</span><span class="text-yellow-400 font-bold">Perlu Dicek</span></div>
       </div>
       <p class="text-[11px] text-muted text-center">⚠ Simpan kode invoice di atas untuk mengecek status top-up kamu kapan saja.</p>
-      <a id="successWaBtn" href="#" target="_blank" rel="noopener noreferrer" class="w-full text-center bg-[#25D366] hover:brightness-110 active:scale-[.98] transition text-black font-bold rounded-lg py-4 text-sm">LANJUT KIRIM BUKTI KE →</a>
+      <a id="successWaBtn" href="#" target="_blank" rel="noopener noreferrer" class="w-full flex items-center justify-center gap-2 text-center bg-[#25D366] hover:brightness-110 active:scale-[.98] transition text-black font-bold rounded-lg py-4 text-sm">LANJUT KIRIM BUKTI KE →</a>
     </div>
   </div>
 </div>
@@ -343,6 +343,42 @@ const $ = id => document.getElementById(id);
 const rp = n => 'Rp ' + Number(n).toLocaleString('id-ID');
 const priceOf = robux => Math.round(robux / 100 * CFG.PRICE_PER_100);
 
+/* ---------- Toast Notification ---------- */
+function showToast(message, type = 'warning') {
+  const isError = type === 'error' || type === 'warning';
+  const border = type === 'success' ? 'border-[#A3E635]' : (type === 'error' ? 'border-red-500' : 'border-yellow-500');
+  const icon = type === 'success'
+    ? '<svg class="w-5 h-5 text-[#A3E635] shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>'
+    : '<svg class="w-5 h-5 shrink-0 ' + (type === 'error' ? 'text-red-500' : 'text-yellow-500') + '" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.29 3.86l-8.5 14.7A2 2 0 003.53 21h16.94a2 2 0 001.74-2.44l-8.5-14.7a2 2 0 00-3.42 0z"/></svg>';
+  let host = document.getElementById('toastHost');
+  if (!host) {
+    host = document.createElement('div');
+    host.id = 'toastHost';
+    host.className = 'fixed top-4 right-4 z-[100] flex flex-col gap-2 w-[calc(100%-2rem)] max-w-sm';
+    document.body.appendChild(host);
+  }
+  const toast = document.createElement('div');
+  toast.className = 'toast-item ' + border + ' bg-zinc-900/95 backdrop-blur border text-white text-sm rounded-xl p-4 flex items-start gap-3 shadow-2xl opacity-0 -translate-x-4';
+  requestAnimationFrame(() => {
+    toast.style.transition = 'opacity .3s, transform .3s';
+    toast.style.opacity = '1';
+    toast.style.transform = 'translateX(0)';
+  });
+  toast.innerHTML = icon +
+    '<p class="flex-1 leading-snug whitespace-pre-line"></p>' +
+    '<button class="text-zinc-400 hover:text-white text-lg leading-none px-1">&times;</button>';
+  toast.querySelector('p').textContent = message;
+  toast.querySelector('button').addEventListener('click', () => toast.remove());
+  host.appendChild(toast);
+  setTimeout(() => {
+    toast.style.transition = 'opacity .3s, transform .3s';
+    toast.style.opacity = '0';
+    toast.style.transform = 'translateX(1rem)';
+    setTimeout(() => toast.remove(), 300);
+  }, 3500);
+}
+window.showToast = showToast;
+
 /* ---------- Sinkronisasi Supabase ---------- */
 async function syncFromSupabase() {
   if (!supabaseClient) return;
@@ -401,7 +437,7 @@ function updateOrder(robux) {
 $('customBtn').addEventListener('click', () => {
   const v = parseInt($('customInput').value);
   if (!v || v < 100 || v % 100 !== 0) {
-    return alert('Pembelian hanya melayani kelipatan 100 Robux (misal: 100, 200, 300, dst.), minimal 100 Robux.');
+    return showToast('Pembelian hanya melayani kelipatan 100 Robux (misal: 100, 200, 300, dst.), minimal 100 Robux.');
   }
   document.querySelectorAll('.pkg').forEach(p => p.classList.remove('active'));
   updateOrder(v);
@@ -410,7 +446,7 @@ $('customBtn').addEventListener('click', () => {
 /* ---------- Step 1: cek akun Roblox + fallback ---------- */
 $('checkBtn').addEventListener('click', async () => {
   const name = $('usernameInput').value.trim();
-  if (!name) return alert('Masukkan username dulu.');
+  if (!name) return showToast('Masukkan username dulu.');
   $('checkBtn').disabled = true;
   $('checkBtn').textContent = 'Mengecek...';
   await checkAccount(name);
@@ -620,7 +656,7 @@ Berikut saya kirimkan juga foto screenshot bukti pembayarannya:`;
     const errMsg = (e && e.name === 'AbortError')
       ? 'Waktu unggah habis (lebih dari 15 detik).'
       : (e.message || e);
-    alert('Gagal memproses pesanan: ' + errMsg + '\nCoba periksa koneksi lalu ulangi.');
+    showToast('Gagal memproses pesanan: ' + errMsg + '\nCoba periksa koneksi lalu ulangi.');
   } finally {
     // Selalu pulihkan tombol: hilangkan spinner & kembalikan teks/status semula
     if (!success) {
@@ -642,7 +678,7 @@ function showInvoiceSuccess(invoice, total, useEmailOrtu) {
   $('successTotal').textContent = rp(total);
   $('qrisModal').querySelectorAll('.qris-content').forEach(el => el.classList.add('hidden'));
   $('invoiceSuccess').classList.remove('hidden');
-  $('successWaBtn').href = 'https://wa.me' + CFG.WA_NUMBER + '?text=' + encodeURIComponent(lastWaMessage);
+  $('successWaBtn').href = 'https://wa.me/' + CFG.WA_NUMBER + '?text=' + encodeURIComponent(lastWaMessage);
 }
 
 $('copyInvoiceBtn').addEventListener('click', async () => {
@@ -687,7 +723,7 @@ $('adminLoginBtn').addEventListener('click', async () => {
     $('adminRate').value = CFG.PRICE_PER_100;
     $('adminWa').value = CFG.WA_NUMBER;
     loadAdminOrders();
-  } else alert('PIN salah!');
+  } else showToast('PIN salah!', 'error');
   btn.disabled = false;
   btn.textContent = 'MASUK';
 });
@@ -695,8 +731,8 @@ $('adminLoginBtn').addEventListener('click', async () => {
 $('adminSave').addEventListener('click', async () => {
   const rate = parseInt($('adminRate').value);
   const wa = $('adminWa').value.replace(/[^0-9]/g, '');
-  if (!rate || rate < 1) return alert('Harga tidak valid.');
-  if (!wa || wa.length < 8) return alert('Nomor WA tidak valid.');
+  if (!rate || rate < 1) return showToast('Harga tidak valid.', 'error');
+  if (!wa || wa.length < 8) return showToast('Nomor WA tidak valid.', 'error');
   const btn = $('adminSave');
   btn.disabled = true;
   btn.textContent = 'MENYIMPAN...';
@@ -710,11 +746,11 @@ $('adminSave').addEventListener('click', async () => {
     saveCfg(CFG);
     renderPackages();
     if (state.robux) updateOrder(state.robux);
-    alert('Tersimpan ke Supabase! Harga & nomor WA sudah diperbarui.');
+    showToast('Tersimpan ke Supabase! Harga & nomor WA sudah diperbarui.', 'success');
     closeModal('adminModal');
   } catch(e) {
     console.warn(e);
-    alert('Gagal menyimpan ke Supabase: ' + (e.message || e) + '\nPerubahan disimpan lokal sebagai fallback.');
+    showToast('Gagal menyimpan ke Supabase: ' + (e.message || e) + '\nPerubahan disimpan lokal sebagai fallback.');
     CFG = { ...CFG, PRICE_PER_100: rate, WA_NUMBER: wa };
     saveCfg(CFG);
     renderPackages();
@@ -741,10 +777,10 @@ $('adminReset').addEventListener('click', async () => {
     if (state.robux) updateOrder(state.robux);
     $('adminRate').value = CFG.PRICE_PER_100;
     $('adminWa').value = CFG.WA_NUMBER;
-    alert('Berhasil di-reset ke default' + (supabaseClient ? ' (database Supabase diperbarui).' : ' (lokal).'));
+    showToast('Berhasil di-reset ke default' + (supabaseClient ? ' (database Supabase diperbarui).' : ' (lokal).'), 'success');
   } catch(e) {
     console.warn(e);
-    alert('Gagal reset di Supabase: ' + (e.message || e));
+    showToast('Gagal reset di Supabase: ' + (e.message || e));
   } finally {
     btn.disabled = false;
     btn.textContent = 'RESET KE DEFAULT';
@@ -781,8 +817,8 @@ function invoiceCardHTML(o) {
 $('invoiceCheckBtn').addEventListener('click', async () => {
   const kode = $('invoiceInput').value.trim();
   const btn = $('invoiceCheckBtn');
-  if (!kode) return alert('Masukkan kode invoice dulu.');
-  if (!supabaseClient) return alert('Database tidak terhubung. Coba lagi nanti.');
+  if (!kode) return showToast('Masukkan kode invoice dulu.');
+  if (!supabaseClient) return showToast('Database tidak terhubung. Coba lagi nanti.', 'error');
   btn.disabled = true;
   btn.textContent = 'Mengecek...';
   try {
@@ -801,7 +837,7 @@ $('invoiceCheckBtn').addEventListener('click', async () => {
     $('invoiceResult').classList.remove('hidden');
   } catch(e) {
     console.error(e);
-    alert('Gagal mengambil data invoice: ' + (e.message || e));
+    showToast('Gagal mengambil data invoice: ' + (e.message || e));
   } finally {
     btn.disabled = false;
     btn.textContent = 'Cek Status';
@@ -849,12 +885,12 @@ async function loadAdminOrders() {
 }
 
 window.updateOrderStatus = async function(invoiceCode, newStatus) {
-  if (!supabaseClient) return alert('Supabase tidak terhubung.');
+  if (!supabaseClient) return showToast('Supabase tidak terhubung.', 'error');
   const { error } = await supabaseClient.from('orders')
     .update({ status: newStatus }).ilike('invoice_code', invoiceCode);
   if (error) {
     console.error(error);
-    alert('Gagal mengubah status: ' + (error.message || error));
+    showToast('Gagal mengubah status: ' + (error.message || error));
   } else {
     loadAdminOrders();
   }
