@@ -5,7 +5,7 @@
 const DEPLOY_ID = 'AKfycbwmsFvnw7nP4tAliCUtUQFC6ymBrzw7Y18S3r6-L2IihLjHjChF0WdertVongbk44E';
 const SCRIPT_URL = 'https://script.google.com/macros/s/' + DEPLOY_ID + '/exec';
 
-module.exports = async (req, res) => {
+module.exports = async function handler(req, res) {
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST');
     return res.status(405).json({ error: 'Method tidak diizinkan, gunakan POST.' });

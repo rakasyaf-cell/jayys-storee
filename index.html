@@ -439,7 +439,13 @@ function lockWaBtn() {
   $('waHint').textContent = 'Upload screenshot bukti transfer dulu untuk mengaktifkan tombol ini.';
 }
 
-/* Kompres gambar di browser: max lebar 800px, JPEG kualitas 0.7 → Base64 murni */
+const SPINNER_SVG = '<svg class="animate-spin inline-block w-4 h-4 mr-2 -mt-0.5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path></svg>';
+
+function setBtnProgress(html) {
+  $('waBtn').innerHTML = SPINNER_SVG + '<span>' + html + '</span>';
+}
+
+/* Kompres gambar di browser: max lebar 600px, JPEG kualitas 0.65 → Base64 murni */
 function compressImage(file) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -448,13 +454,13 @@ function compressImage(file) {
       const img = new Image();
       img.onerror = () => reject(new Error('File bukan gambar yang valid.'));
       img.onload = () => {
-        const maxWidth = 800;
+        const maxWidth = 600;
         const scale = Math.min(1, maxWidth / img.width);
         const canvas = document.createElement('canvas');
         canvas.width = Math.round(img.width * scale);
         canvas.height = Math.round(img.height * scale);
         canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-        const dataUrl = canvas.toDataURL('image/jpeg', 0.7);
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.65);
         resolve(dataUrl.split(',')[1]); // buang prefix data:image/jpeg;base64,
       };
       img.src = e.target.result;
@@ -479,17 +485,28 @@ $('payBtn').addEventListener('click', () => {
 $('waBtn').addEventListener('click', async () => {
   if (!proofFile || !state.username || !state.robux) return;
   const waBtn = $('waBtn');
+  const waBtnOriginalText = '✓ KONFIRMASI & KIRIM BUKTI KE ';
   const total = priceOf(state.robux);
+  let success = false;
   waBtn.disabled = true;
-  waBtn.textContent = 'MENGUNGGAH BUKTI...';
+  setBtnProgress('1/3 Mengompres gambar...');
   try {
     /* 1. Kompres + upload bukti ke Google Drive via Apps Script */
     const base64 = await compressImage(proofFile);
-    const resp = await fetch('/api/upload-proof', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ base64: base64, username: state.username }),
-    });
+    setBtnProgress('2/3 Mengunggah bukti...');
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 15000);
+    let resp;
+    try {
+      resp = await fetch('/api/upload-proof', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ base64: base64, username: state.username }),
+        signal: controller.signal,
+      });
+    } finally {
+      clearTimeout(timeoutId);
+    }
     const result = await resp.json().catch(() => null);
     if (!result || !result.url) {
       throw new Error((result && (result.message || result.error)) || 'Response Google Drive tidak valid.');
@@ -497,6 +514,7 @@ $('waBtn').addEventListener('click', async () => {
     const invoice = result.invoice || 'JYST-????';
 
     /* 2. Simpan pesanan ke tabel orders di Supabase */
+    setBtnProgress('3/3 Menyimpan invoice...');
     if (supabaseClient) {
       const { error } = await supabaseClient.from('orders').insert({
         invoice_code: invoice,
@@ -523,13 +541,21 @@ Berikut saya kirimkan juga foto screenshot bukti pembayarannya:`;
     window.open(`https://wa.me/${CFG.WA_NUMBER}?text=${encodeURIComponent(msg)}`, '_blank');
 
     waBtn.textContent = '✓ TERKIRIM — TERIMA KASIH!';
+    success = true;
     $('waHint').textContent = 'Pesanan tercatat. Simpan nomor invoice kamu: ' + invoice;
     setTimeout(() => { closeModal('qrisModal'); lockWaBtn(); }, 2500);
   } catch(e) {
     console.error(e);
-    alert('Gagal memproses pesanan: ' + (err.message || e.message || e) + '\nCoba periksa koneksi lalu ulangi.');
-    waBtn.disabled = false;
-    waBtn.textContent = '✓ KONFIRMASI & KIRIM BUKTI KE ';
+    const errMsg = (e && e.name === 'AbortError')
+      ? 'Waktu unggah habis (lebih dari 15 detik).'
+      : (e.message || e);
+    alert('Gagal memproses pesanan: ' + errMsg + '\nCoba periksa koneksi lalu ulangi.');
+  } finally {
+    // Selalu pulihkan tombol: hilangkan spinner & kembalikan teks/status semula
+    if (!success) {
+      waBtn.textContent = waBtnOriginalText;
+      waBtn.disabled = false;
+    }
   }
 });
 
