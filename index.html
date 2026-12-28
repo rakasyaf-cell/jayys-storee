@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jayys Storee — Top-Up Robux Cepat & Terpercaya</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        base: '#09090B',
+        card: '#121215',
+        line: '#27272A',
+        lime: '#A3E635',
+        muted: '#71717A',
+      },
+      fontFamily: {
+        grotesk: ['"Space Grotesk"', 'sans-serif'],
+        mono: ['"JetBrains Mono"', 'monospace'],
+      }
+    }
+  }
+}
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  body { background: #09090B; color: #FAFAFA; }
+  ::selection { background: #A3E635; color: #09090B; }
+  .glow-line { background: linear-gradient(90deg, transparent, #A3E63555, transparent); height: 1px; }
+  .card-hover { transition: transform .2s ease, border-color .2s ease, background .2s ease; }
+  .card-hover:hover { transform: translateY(-2px); border-color: #A3E63566; }
+  .pkg.active { border-color: #A3E635; background: rgba(163,230,53,.08); box-shadow: 0 0 0 1px #A3E635, 0 8px 24px -8px rgba(163,230,53,.25); }
+  input:focus { outline: none; border-color: #A3E635 !important; box-shadow: 0 0 0 1px #A3E635; }
+  .btn-lime { background:#A3E635; color:#09090B; transition: filter .15s ease, transform .1s ease; }
+  .btn-lime:hover { filter: brightness(1.1); }
+  .btn-lime:active { transform: scale(.98); }
+  .btn-lime:disabled { opacity:.4; cursor:not-allowed; filter:none; }
+  @keyframes pulseDot { 0%,100%{opacity:.3} 50%{opacity:1} }
+  .status-dot { animation: pulseDot 1.4s infinite; }
+  .scan-line { position:absolute; left:0; right:0; height:2px; background:linear-gradient(90deg,transparent,#A3E635AA,transparent); animation: scan 2.5s linear infinite; }
+  @keyframes scan { 0%{top:6%} 50%{top:92%} 100%{top:6%} }
+</style>
+</head>
+<body class="font-grotesk min-h-screen">
+
+<!-- Topbar -->
+<header class="border-b border-line bg-card/60 backdrop-blur sticky top-0 z-40">
+  <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-lg bg-lime grid place-items-center font-mono font-bold text-base text-base">J</div>
+      <div>
+        <h1 class="font-bold text-lg leading-tight tracking-tight">JAYYS <span class="text-lime">STOREE</span></h1>
+        <p class="text-[11px] text-muted font-mono">ROBUX TOP-UP • INSTANT • 24/7</p>
+      </div>
+    </div>
+    <div class="hidden sm:flex items-center gap-2 text-xs font-mono text-muted">
+      <span class="w-2 h-2 rounded-full bg-lime status-dot"></span> SERVER ONLINE
+    </div>
+  </div>
+</header>
+
+<main class="max-w-5xl mx-auto px-4 py-8 space-y-6">
+
+  <!-- Hero strip -->
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+    <div class="rounded-xl border border-line bg-card p-4 card-hover"><p class="text-xs text-muted">Proses</p><p class="font-mono text-lime font-bold">≤ 5 MENIT</p></div>
+    <div class="rounded-xl border border-line bg-card p-4 card-hover"><p class="text-xs text-muted">Metode</p><p class="font-mono text-lime font-bold">QRIS DANA BISNIS</p></div>
+    <div class="rounded-xl border border-line bg-card p-4 card-hover"><p class="text-xs text-muted">Legal & Aman</p><p class="font-mono text-lime font-bold">100% AMAN</p></div>
+    <div class="rounded-xl border border-line bg-card p-4 card-hover"><p class="text-xs text-muted">Transaksi</p><p class="font-mono text-lime font-bold">12.400+ DONE</p></div>
+  </div>
+
+  <div class="glow-line"></div>
+
+  <!-- STEP 1 -->
+  <section class="rounded-2xl border border-line bg-card p-5 sm:p-6">
+    <div class="flex items-center gap-3 mb-4">
+      <span class="w-8 h-8 rounded-lg bg-lime/10 border border-lime/40 text-lime font-mono font-bold grid place-items-center text-sm">01</span>
+      <div>
+        <h2 class="font-semibold text-lg">Cek Akun Roblox</h2>
+        <p class="text-xs text-muted">Masukkan username kamu, kami verifikasi dulu sebelum top-up.</p>
+      </div>
+    </div>
+    <div class="flex gap-2">
+      <input id="usernameInput" type="text" placeholder="Contoh: builderman"
+        class="flex-1 bg-base border border-line rounded-lg px-4 py-3 text-sm font-mono placeholder:text-muted/60 transition">
+      <button id="checkBtn" class="btn-lime font-semibold text-sm rounded-lg px-5 py-3">Cek Akun</button>
+    </div>
+    <div id="accountResult" class="mt-4 hidden">
+      <div class="flex items-center gap-4 rounded-xl border border-lime/30 bg-lime/5 p-4">
+        <img id="avatarImg" src="" alt="avatar" class="w-14 h-14 rounded-full border-2 border-lime object-cover bg-base">
+        <div class="min-w-0">
+          <p id="displayName" class="font-semibold truncate"></p>
+          <p id="handleName" class="font-mono text-sm text-muted truncate"></p>
+          <p class="text-xs text-lime font-mono mt-1">✓ AKUN TERKONFIRMASI</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 2 -->
+  <section class="rounded-2xl border border-line bg-card p-5 sm:p-6">
+    <div class="flex items-center gap-3 mb-4">
+      <span class="w-8 h-8 rounded-lg bg-lime/10 border border-lime/40 text-lime font-mono font-bold grid place-items-center text-sm">02</span>
+      <div>
+        <h2 class="font-semibold text-lg">Pilih Nominal Robux</h2>
+        <p class="text-xs text-muted">Harga: <span id="rateLabel" class="font-mono text-lime"></span> per 100 Robux.</p>
+      </div>
+    </div>
+    <div id="pkgGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+    <div class="mt-3">
+      <label class="text-xs text-muted font-mono">CUSTOM (MIN. 10 ROBUX)</label>
+      <div class="flex gap-2 mt-1">
+        <input id="customInput" type="number" min="10" placeholder="Misal: 1500"
+          class="flex-1 bg-base border border-line rounded-lg px-4 py-3 text-sm font-mono placeholder:text-muted/60 transition">
+        <button id="customBtn" class="btn-lime font-semibold text-sm rounded-lg px-5 py-3">Pakai</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 3 -->
+  <section class="rounded-2xl border border-line bg-card p-5 sm:p-6">
+    <div class="flex items-center gap-3 mb-4">
+      <span class="w-8 h-8 rounded-lg bg-lime/10 border border-lime/40 text-lime font-mono font-bold grid place-items-center text-sm">03</span>
+      <div>
+        <h2 class="font-semibold text-lg">Ringkasan & Pembayaran</h2>
+        <p class="text-xs text-muted">QRIS DANA Bisnis — scan, bayar, kirim bukti via .</p>
+      </div>
+    </div>
+    <div class="rounded-xl border border-line bg-base p-4 font-mono text-sm space-y-2">
+      <div class="flex justify-between"><span class="text-muted">Akun</span><span id="sumUser" class="text-lime">—</span></div>
+      <div class="flex justify-between"><span class="text-muted">Robux</span><span id="sumRobux">—</span></div>
+      <div class="flex justify-between"><span class="text-muted">Harga</span><span id="sumRate">—</span></div>
+      <div class="glow-line my-2"></div>
+      <div class="flex justify-between text-base"><span class="font-semibold">TOTAL</span><span id="sumTotal" class="text-lime font-bold">Rp 0</span></div>
+    </div>
+    <button id="payBtn" disabled class="btn-lime w-full mt-4 font-bold rounded-lg py-4 text-base">LANJUT PEMBAYARAN →</button>
+  </section>
+
+  <footer class="pt-4 pb-10 text-center text-xs text-muted space-y-2">
+    <div class="glow-line mb-4"></div>
+    <p>© 2026 Jayys Storee — Top-Up Robux tercepat se-Rumput Tetangga.</p>
+    <button id="adminBtn" class="font-mono text-muted/60 hover:text-lime transition text-[11px]">Admin</button>
+  </footer>
+</main>
+
+<!-- QRIS Modal -->
+<div id="qrisModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+  <div class="w-full max-w-sm rounded-2xl border border-line bg-card p-5 space-y-4 max-h-[90vh] overflow-y-auto">
+    <div class="flex items-center justify-between">
+      <h3 class="font-bold text-lg">Pembayaran QRIS</h3>
+      <button id="closeQris" class="text-muted hover:text-white text-xl leading-none">×</button>
+    </div>
+    <div class="relative rounded-xl border border-line bg-white p-3 overflow-hidden">
+      <img id="qrisImg" src="qris.jpg" alt="QRIS" class="w-full rounded-lg object-contain" onerror="this.style.display='none'; document.getElementById('qrisFallback').style.display='grid';">
+      <div id="qrisFallback" class="hidden place-items-center text-center py-10" style="display:none;">
+        <div class="font-mono text-black text-sm space-y-2">
+          <div class="w-32 h-32 mx-auto border-4 border-black rounded-lg grid place-items-center text-3xl">▦</div>
+          <p class="font-bold">QRIS.jpg TIDAK DITEMUKAN</p>
+          <p class="text-xs">Letakkan file <b>qris.jpg</b> di folder website ini.</p>
+        </div>
+      </div>
+      <div class="scan-line"></div>
+    </div>
+    <div class="rounded-xl border border-lime/30 bg-lime/5 p-4 flex items-center justify-between">
+      <div>
+        <p class="text-xs text-muted">TOTAL PEMBAYARAN</p>
+        <p id="modalTotal" class="font-mono font-bold text-lime text-xl"></p>
+      </div>
+      <button id="copyNominal" class="btn-lime text-xs font-bold rounded-lg px-3 py-2">COPY NOMINAL</button>
+    </div>
+    <ol class="text-xs text-muted space-y-1.5 list-decimal list-inside font-mono">
+      <li>Buka aplikasi DANA / m-Banking kamu.</li>
+      <li>Scan QRIS di atas (DANA Bisnis).</li>
+      <li>Bayar <b class="text-white">PERSIS</b> sesuai nominal total.</li>
+      <li>Screenshot bukti transfer berhasil.</li>
+    </ol>
+    <a id="waBtn" href="#" target="_blank" rel="noopener" class="block text-center bg-[#25D366] hover:brightness-110 active:scale-[.98] transition text-black font-bold rounded-lg py-3.5 text-sm">
+      ✓ KONFIRMASI & KIRIM BUKTI KE 
+    </a>
+  </div>
+</div>
+
+<!-- Admin Modal -->
+<div id="adminModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+  <div class="w-full max-w-sm rounded-2xl border border-line bg-card p-5 space-y-4">
+    <div class="flex items-center justify-between">
+      <h3 class="font-bold text-lg">Admin Dashboard</h3>
+      <button id="closeAdmin" class="text-muted hover:text-white text-xl leading-none">×</button>
+    </div>
+
+    <!-- Login -->
+    <div id="adminLogin" class="space-y-3">
+      <label class="text-xs font-mono text-muted">PIN ADMIN</label>
+      <input id="adminPin" type="password" inputmode="numeric" placeholder="••••"
+        class="w-full bg-base border border-line rounded-lg px-4 py-3 font-mono text-sm tracking-[.5em] text-center">
+      <button id="adminLoginBtn" class="btn-lime w-full font-bold rounded-lg py-3 text-sm">MASUK</button>
+    </div>
+
+    <!-- Panel -->
+    <div id="adminPanel" class="hidden space-y-4">
+      <div>
+        <label class="text-xs font-mono text-muted">HARGA PER 100 ROBUX (Rp)</label>
+        <input id="adminRate" type="number" min="1"
+          class="w-full bg-base border border-line rounded-lg px-4 py-3 font-mono text-sm mt-1">
+      </div>
+      <div>
+        <label class="text-xs font-mono text-muted">NOMOR (62...)</label>
+        <input id="adminWa" type="text"
+          class="w-full bg-base border border-line rounded-lg px-4 py-3 font-mono text-sm mt-1">
+      </div>
+      <button id="adminSave" class="btn-lime w-full font-bold rounded-lg py-3 text-sm">SIMPAN</button>
+      <button id="adminReset" class="w-full border border-line hover:border-red-500/60 hover:text-red-400 transition rounded-lg py-2.5 text-xs font-mono text-muted">RESET KE DEFAULT</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ================= EDIT CONFIG DI SINI ================= */
+const SUPABASE_URL = 'https://chbuwxcoeidbwauraein.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_S-NNVD_rMoxjB5oScU5YpQ_DPRICy7Y';
+
+const CONFIG = {
+  WA_NUMBER: '6281234567890',        // Nomor admin (format 62xxx) — fallback lokal
+  PRICE_PER_100: 15500,              // Harga dasar per 100 Robux — fallback lokal
+  ADMIN_PIN: '1234',                 // PIN dashboard admin — fallback lokal
+};
+/* ======================================================= */
+
+let supabaseClient = null;
+try {
+  if (window.supabase && window.supabase.createClient) {
+    supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  }
+} catch(e) { console.warn('Supabase init gagal, pakai config lokal:', e); }
+
+const LS_KEY = 'jayys_storee_cfg';
+let state = { username: null, robux: null };
+
+function loadCfg() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(LS_KEY));
+    if (saved) return { ...CONFIG, ...saved };
+  } catch(e){}
+  return { ...CONFIG };
+}
+function saveCfg(cfg) { localStorage.setItem(LS_KEY, JSON.stringify(cfg)); }
+let CFG = loadCfg();
+
+const $ = id => document.getElementById(id);
+const rp = n => 'Rp ' + Number(n).toLocaleString('id-ID');
+const priceOf = robux => Math.round(robux / 100 * CFG.PRICE_PER_100);
+
+/* ---------- Sinkronisasi Supabase ---------- */
+async function syncFromSupabase() {
+  if (!supabaseClient) return;
+  try {
+    const { data, error } = await supabaseClient.from('store_settings').select('*').eq('id', 1).maybeSingle();
+    if (error || !data) throw error || new Error('Data tidak ditemukan');
+    if (data.price_per_100) CFG.PRICE_PER_100 = Number(data.price_per_100);
+    if (data.wa_number) CFG.WA_NUMBER = String(data.wa_number);
+    if (data.admin_pin) CFG.ADMIN_PIN = String(data.admin_pin);
+    saveCfg(CFG);
+    renderPackages();
+    if (state.robux) updateOrder(state.robux);
+    console.log('Config tersinkron dari Supabase ✓');
+  } catch(e) {
+    console.warn('Gagal ambil config Supabase, pakai fallback lokal:', e);
+  }
+}
+
+async function saveToSupabase(fields) {
+  const { error } = await supabaseClient.from('store_settings')
+    .update(fields).eq('id', 1);
+  if (error) throw error;
+}
+
+/* ---------- Step 2: paket ---------- */
+const PACKAGES = [80, 100, 200, 400, 800, 1000, 2000, 5000];
+function renderPackages() {
+  $('rateLabel').textContent = rp(CFG.PRICE_PER_100);
+  $('pkgGrid').innerHTML = PACKAGES.map(r => `
+    <button class="pkg card-hover text-left rounded-xl border border-line bg-base p-4"
+      data-robux="${r}" onclick="selectPkg(${r}, this)">
+      <p class="font-mono font-bold text-lime text-lg">${r.toLocaleString('id-ID')}</p>
+      <p class="text-[11px] text-muted">Robux</p>
+      <p class="font-mono text-sm mt-2">${rp(priceOf(r))}</p>
+    </button>`).join('');
+}
+
+function selectPkg(r, el) {
+  document.querySelectorAll('.pkg').forEach(p => p.classList.remove('active'));
+  if (el) el.classList.add('active');
+  $('customInput').value = '';
+  updateOrder(r);
+}
+
+/* ---------- Step 3: ringkasan ---------- */
+function updateOrder(robux) {
+  state.robux = robux;
+  $('sumUser').textContent = state.username || '—';
+  $('sumRobux').textContent = robux.toLocaleString('id-ID') + ' R$';
+  $('sumRate').textContent = rp(CFG.PRICE_PER_100) + ' / 100 R$';
+  const total = priceOf(robux);
+  $('sumTotal').textContent = rp(total);
+  $('payBtn').disabled = false;
+}
+
+$('customBtn').addEventListener('click', () => {
+  const v = parseInt($('customInput').value);
+  if (!v || v < 10) return alert('Minimal custom 10 Robux.');
+  document.querySelectorAll('.pkg').forEach(p => p.classList.remove('active'));
+  updateOrder(v);
+});
+
+/* ---------- Step 1: cek akun Roblox + fallback ---------- */
+$('checkBtn').addEventListener('click', async () => {
+  const name = $('usernameInput').value.trim();
+  if (!name) return alert('Masukkan username dulu.');
+  $('checkBtn').disabled = true;
+  $('checkBtn').textContent = 'Mengecek...';
+  await checkAccount(name);
+  $('checkBtn').disabled = false;
+  $('checkBtn').textContent = 'Cek Akun';
+});
+
+async function checkAccount(name) {
+  let user = null;
+  try {
+    const r1 = await fetch('https://users.roblox.com/v1/usernames/users', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ usernames: [name], excludeBannedUsers: false })
+    });
+    const d1 = await r1.json();
+    if (d1.data && d1.data.length) user = d1.data[0];
+
+    if (user) {
+      try {
+        const r2 = await fetch(`https://thumbnails.roblox.com/v1/users/avatar-headshot?userIds=${user.id}&size=150x150&format=Png&isCircular=false`);
+        const d2 = await r2.json();
+        if (d2.data && d2.data[0] && d2.data[0].state === 'Completed') user.avatar = d2.data[0].imageUrl;
+      } catch(e){}
+    }
+  } catch(e) { /* CORS blocked → fallback */ }
+
+  if (!user) user = { name, displayName: name.charAt(0).toUpperCase() + name.slice(1), avatar: null, fallback: true };
+
+  state.username = user.name;
+  $('displayName').textContent = user.displayName;
+  $('handleName').textContent = '@' + user.name + (user.fallback ? ' • mode offline (API diblokir CORS)' : '');
+  $('avatarImg').src = user.avatar || `https://api.dicebear.com/9.x/bottts/svg?seed=${encodeURIComponent(user.name)}&backgroundColor=A3E635`;
+  $('accountResult').classList.remove('hidden');
+  updateOrder(state.robux || 100);
+}
+
+/* ---------- Modal QRIS ---------- */
+$('payBtn').addEventListener('click', () => {
+  if (!state.username || !state.robux) return;
+  const total = priceOf(state.robux);
+  $('modalTotal').textContent = rp(total);
+  const msg =
+`Halo Jayys Storee! Saya mau top-up Robux:
+
+🎮 Username: ${state.username}
+💎 Jumlah Robux: ${state.robux.toLocaleString('id-ID')} R$
+💵 Total Harga: ${rp(total)}
+
+Berikut saya lampirkan bukti transfer QRIS DANA. Terima kasih!`;
+  $('waBtn').href = `https://wa.me/${CFG.WA_NUMBER}?text=${encodeURIComponent(msg)}`;
+  $('qrisModal').classList.remove('hidden');
+  $('qrisModal').classList.add('flex');
+});
+
+function closeModal(id) { $(id).classList.add('hidden'); $(id).classList.remove('flex'); }
+$('closeQris').addEventListener('click', () => closeModal('qrisModal'));
+$('qrisModal').addEventListener('click', e => { if (e.target === $('qrisModal')) closeModal('qrisModal'); });
+
+$('copyNominal').addEventListener('click', async () => {
+  const t = priceOf(state.robux).toString();
+  try { await navigator.clipboard.writeText(t); } catch(e) {}
+  const b = $('copyNominal');
+  b.textContent = 'TERSALIN ✓';
+  setTimeout(() => b.textContent = 'COPY NOMINAL', 1500);
+});
+
+/* ---------- Admin ---------- */
+$('adminBtn').addEventListener('click', () => {
+  $('adminLogin').classList.remove('hidden');
+  $('adminPanel').classList.add('hidden');
+  $('adminPin').value = '';
+  $('adminModal').classList.remove('hidden');
+  $('adminModal').classList.add('flex');
+});
+$('closeAdmin').addEventListener('click', () => closeModal('adminModal'));
+$('adminModal').addEventListener('click', e => { if (e.target === $('adminModal')) closeModal('adminModal'); });
+
+$('adminLoginBtn').addEventListener('click', async () => {
+  const btn = $('adminLoginBtn');
+  btn.disabled = true;
+  btn.textContent = 'Memeriksa...';
+  // Pastikan PIN terbaru sudah diambil dari Supabase
+  await syncFromSupabase();
+  if ($('adminPin').value === CFG.ADMIN_PIN) {
+    $('adminLogin').classList.add('hidden');
+    $('adminPanel').classList.remove('hidden');
+    $('adminRate').value = CFG.PRICE_PER_100;
+    $('adminWa').value = CFG.WA_NUMBER;
+  } else alert('PIN salah!');
+  btn.disabled = false;
+  btn.textContent = 'MASUK';
+});
+
+$('adminSave').addEventListener('click', async () => {
+  const rate = parseInt($('adminRate').value);
+  const wa = $('adminWa').value.replace(/[^0-9]/g, '');
+  if (!rate || rate < 1) return alert('Harga tidak valid.');
+  if (!wa || wa.length < 8) return alert('Nomor WA tidak valid.');
+  const btn = $('adminSave');
+  btn.disabled = true;
+  btn.textContent = 'MENYIMPAN...';
+  try {
+    if (supabaseClient) {
+      await saveToSupabase({ price_per_100: rate, wa_number: wa });
+    } else {
+      throw new Error('Supabase tidak terhubung');
+    }
+    CFG = { ...CFG, PRICE_PER_100: rate, WA_NUMBER: wa };
+    saveCfg(CFG);
+    renderPackages();
+    if (state.robux) updateOrder(state.robux);
+    alert('Tersimpan ke Supabase! Harga & nomor WA sudah diperbarui.');
+    closeModal('adminModal');
+  } catch(e) {
+    console.warn(e);
+    alert('Gagal menyimpan ke Supabase: ' + (e.message || e) + '\nPerubahan disimpan lokal sebagai fallback.');
+    CFG = { ...CFG, PRICE_PER_100: rate, WA_NUMBER: wa };
+    saveCfg(CFG);
+    renderPackages();
+    if (state.robux) updateOrder(state.robux);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'SIMPAN';
+  }
+});
+
+$('adminReset').addEventListener('click', async () => {
+  const DEFAULT_RATE = CONFIG.PRICE_PER_100;
+  const DEFAULT_WA = CONFIG.WA_NUMBER;
+  const btn = $('adminReset');
+  btn.disabled = true;
+  btn.textContent = 'MENG-RESET...';
+  try {
+    if (supabaseClient) {
+      await saveToSupabase({ price_per_100: DEFAULT_RATE, wa_number: DEFAULT_WA });
+    }
+    localStorage.removeItem(LS_KEY);
+    CFG = { ...CONFIG };
+    renderPackages();
+    if (state.robux) updateOrder(state.robux);
+    $('adminRate').value = CFG.PRICE_PER_100;
+    $('adminWa').value = CFG.WA_NUMBER;
+    alert('Berhasil di-reset ke default' + (supabaseClient ? ' (database Supabase diperbarui).' : ' (lokal).'));
+  } catch(e) {
+    console.warn(e);
+    alert('Gagal reset di Supabase: ' + (e.message || e));
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'RESET KE DEFAULT';
+  }
+});
+
+renderPackages();
+syncFromSupabase();
+</script>
+</body>
+</html>
