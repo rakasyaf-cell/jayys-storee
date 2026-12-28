@@ -143,14 +143,37 @@ tailwind.config = {
   </footer>
 </main>
 
+<!-- Syarat & Ketentuan Modal -->
+<div id="termsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+  <div class="w-full max-w-sm rounded-2xl border border-line bg-card p-5 space-y-4 max-h-[90vh] overflow-y-auto">
+    <div class="flex items-center justify-between">
+      <h3 class="font-bold text-lg">Syarat & Ketentuan Top-Up Via Username</h3>
+      <button id="closeTerms" class="text-muted hover:text-white text-xl leading-none">×</button>
+    </div>
+    <div class="rounded-xl border border-line bg-base p-4 text-sm space-y-2">
+      <p class="font-semibold text-xs font-mono text-muted uppercase">Syarat Akun</p>
+      <p class="text-xs leading-relaxed">1. Usia akun Roblox wajib <b class="text-white">18+</b>. Jika akun belum 18+, wajib menyiapkan/membawa <b class="text-lime">Email Orang Tua</b> untuk verifikasi.</p>
+    </div>
+    <label class="flex items-start gap-3 rounded-xl border border-lime/30 bg-lime/5 p-4 cursor-pointer hover:bg-lime/10 transition">
+      <input id="emailOrtuCheck" type="checkbox" class="mt-0.5 w-4 h-4 accent-[#A3E635]">
+      <span class="text-xs leading-relaxed"><b class="text-lime">Tambah Jasa Email Orang Tua (+Rp 3.000)</b> — Lebih simpel & terima beres dibantu admin</span>
+    </label>
+    <div class="rounded-xl border border-line bg-base p-3 flex items-center justify-between font-mono text-sm">
+      <span class="text-muted">TOTAL</span>
+      <span id="termsTotal" class="text-lime font-bold">Rp 0</span>
+    </div>
+    <button id="termsAgreeBtn" class="btn-lime w-full font-bold rounded-lg py-3.5 text-sm">✓ SAYA MENGERTI & LANJUT KE QRIS</button>
+  </div>
+</div>
+
 <!-- QRIS Modal -->
 <div id="qrisModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
   <div class="w-full max-w-sm rounded-2xl border border-line bg-card p-5 space-y-4 max-h-[90vh] overflow-y-auto">
-    <div class="flex items-center justify-between">
+    <div class="qris-content flex items-center justify-between">
       <h3 class="font-bold text-lg">Pembayaran QRIS</h3>
       <button id="closeQris" class="text-muted hover:text-white text-xl leading-none">×</button>
     </div>
-    <div class="relative rounded-xl border border-line bg-white p-3 overflow-hidden">
+    <div class="qris-content relative rounded-xl border border-line bg-white p-3 overflow-hidden">
       <img id="qrisImg" src="qris.jpg" alt="QRIS" class="w-full rounded-lg object-contain" onerror="this.style.display='none'; document.getElementById('qrisFallback').style.display='grid';">
       <div id="qrisFallback" class="hidden place-items-center text-center py-10" style="display:none;">
         <div class="font-mono text-black text-sm space-y-2">
@@ -162,20 +185,20 @@ tailwind.config = {
       <div class="scan-line"></div>
       <a href="qris.jpg" download="QRIS-Jayys-Storee.jpg" class="block text-center mt-2 border border-line hover:border-lime/60 text-lime font-mono text-xs rounded-lg py-2 transition">⬇ Download QRIS</a>
     </div>
-    <div class="rounded-xl border border-lime/30 bg-lime/5 p-4 flex items-center justify-between">
+    <div class="qris-content rounded-xl border border-lime/30 bg-lime/5 p-4 flex items-center justify-between">
       <div>
         <p class="text-xs text-muted">TOTAL PEMBAYARAN</p>
         <p id="modalTotal" class="font-mono font-bold text-lime text-xl"></p>
       </div>
       <button id="copyNominal" class="btn-lime text-xs font-bold rounded-lg px-3 py-2">COPY NOMINAL</button>
     </div>
-    <ol class="text-xs text-muted space-y-1.5 list-decimal list-inside font-mono">
+    <ol class="qris-content text-xs text-muted space-y-1.5 list-decimal list-inside font-mono">
       <li>Buka aplikasi e-wallet atau M-Banking kamu.</li>
       <li>Scan QRIS di atas menggunakan DANA, GoPay, OVO, ShopeePay, atau M-Banking apa saja.</li>
       <li>Bayar <b class="text-white">PERSIS</b> sesuai nominal total.</li>
       <li>Screenshot bukti transfer berhasil.</li>
     </ol>
-    <div class="space-y-2">
+    <div class="qris-content space-y-2">
       <label class="text-xs font-mono text-muted">UPLOAD SCREENSHOT BUKTI TRANSFER (WAJIB)</label>
       <input id="proofInput" type="file" accept="image/*"
         class="w-full bg-base border border-line rounded-lg px-4 py-3 text-xs font-mono file:mr-3 file:btn-lime file:rounded-md file:border-0 file:px-3 file:py-1.5 file:text-xs file:font-bold">
@@ -184,10 +207,33 @@ tailwind.config = {
       </div>
     </div>
     <button id="waBtn" disabled
-      class="w-full text-center bg-zinc-700 text-zinc-400 cursor-not-allowed font-bold rounded-lg py-3.5 text-sm transition">
+      class="qris-content w-full text-center bg-zinc-700 text-zinc-400 cursor-not-allowed font-bold rounded-lg py-3.5 text-sm transition">
       ✓ KONFIRMASI & KIRIM BUKTI KE 
     </button>
-    <p id="waHint" class="text-[11px] text-muted font-mono text-center">Upload screenshot bukti transfer dulu untuk mengaktifkan tombol ini.</p>
+    <p id="waHint" class="qris-content text-[11px] text-muted font-mono text-center">Upload screenshot bukti transfer dulu untuk mengaktifkan tombol ini.</p>
+    <!-- Kartu Invoice Berhasil (muncul setelah upload sukses) -->
+    <div id="invoiceSuccess" class="hidden space-y-4">
+      <div class="glow-line"></div>
+      <div class="rounded-2xl border border-green-500/40 bg-green-500/5 p-4 space-y-3 text-center">
+        <span class="inline-block text-xs font-mono font-bold border border-green-500/50 bg-green-500/10 text-green-400 rounded-full px-3 py-1">✓ PESANAN TERCATAT</span>
+        <div>
+          <p class="text-xs text-muted mb-1">KODE INVOICE KAMU</p>
+          <div class="flex items-center justify-center gap-2">
+            <p id="successInvoiceCode" class="font-mono font-bold text-lime text-2xl tracking-wider"></p>
+            <button id="copyInvoiceBtn" class="text-[10px] font-mono font-bold border border-line hover:border-lime/60 text-muted hover:text-lime rounded-md px-2 py-1 transition">COPY KODE</button>
+          </div>
+        </div>
+      </div>
+      <div class="rounded-xl border border-line bg-base p-4 font-mono text-xs space-y-2">
+        <div class="flex justify-between"><span class="text-muted">Username</span><span id="successUser" class="text-white"></span></div>
+        <div class="flex justify-between"><span class="text-muted">Robux</span><span id="successRobux" class="text-white"></span></div>
+        <div class="flex justify-between"><span class="text-muted">Opsi Email Ortu</span><span id="successEmailOrtu"></span></div>
+        <div class="flex justify-between"><span class="text-muted">Total Pembayaran</span><span id="successTotal" class="text-lime font-bold"></span></div>
+        <div class="flex justify-between"><span class="text-muted">Status</span><span class="text-yellow-400 font-bold">Perlu Dicek</span></div>
+      </div>
+      <p class="text-[11px] text-muted text-center">⚠ Simpan kode invoice di atas untuk mengecek status top-up kamu kapan saja.</p>
+      <button id="successWaBtn" class="w-full text-center bg-[#25D366] hover:brightness-110 active:scale-[.98] transition text-black font-bold rounded-lg py-4 text-sm">LANJUT KIRIM BUKTI KE →</button>
+    </div>
   </div>
 </div>
 
@@ -469,24 +515,51 @@ function compressImage(file) {
   });
 }
 
-/* ---------- Modal QRIS ---------- */
+/* ---------- Modal Syarat & Ketentuan ---------- */
+const EMAIL_ORTU_FEE = 3000;
+
+function openModal(id) { $(id).classList.remove('hidden'); $(id).classList.add('flex'); }
+
+function currentTotal() {
+  return priceOf(state.robux) + ($('emailOrtuCheck') && $('emailOrtuCheck').checked ? EMAIL_ORTU_FEE : 0);
+}
+
 $('payBtn').addEventListener('click', () => {
   if (!state.username || !state.robux) return;
-  const total = priceOf(state.robux);
+  $('emailOrtuCheck').checked = false;
+  $('termsTotal').textContent = rp(priceOf(state.robux));
+  openModal('termsModal');
+});
+
+$('emailOrtuCheck').addEventListener('change', () => {
+  $('termsTotal').textContent = rp(currentTotal());
+});
+
+$('termsAgreeBtn').addEventListener('click', () => {
+  closeModal('termsModal');
+  const total = currentTotal();
   $('modalTotal').textContent = rp(total);
   $('proofInput').value = '';
   $('proofPreview').classList.add('hidden');
   proofFile = null;
   lockWaBtn();
-  $('qrisModal').classList.remove('hidden');
-  $('qrisModal').classList.add('flex');
+  // Tampilkan konten QRIS, sembunyikan kartu invoice sukses
+  $('qrisModal').querySelectorAll('.qris-content').forEach(el => el.classList.remove('hidden'));
+  $('invoiceSuccess').classList.add('hidden');
+  openModal('qrisModal');
 });
+
+$('closeTerms').addEventListener('click', () => closeModal('termsModal'));
+$('termsModal').addEventListener('click', e => { if (e.target === $('termsModal')) closeModal('termsModal'); });
+
+/* ---------- Modal QRIS ---------- */
 
 $('waBtn').addEventListener('click', async () => {
   if (!proofFile || !state.username || !state.robux) return;
   const waBtn = $('waBtn');
   const waBtnOriginalText = '✓ KONFIRMASI & KIRIM BUKTI KE ';
-  const total = priceOf(state.robux);
+  const useEmailOrtu = $('emailOrtuCheck').checked;
+  const total = priceOf(state.robux) + (useEmailOrtu ? EMAIL_ORTU_FEE : 0);
   let success = false;
   waBtn.disabled = true;
   setBtnProgress('1/3 Mengompres gambar...');
@@ -527,23 +600,21 @@ $('waBtn').addEventListener('click', async () => {
       if (error) throw error;
     }
 
-    /* 3. Arahkan ke dengan pesan otomatis */
-    const msg =
+    /* 3. Tampilkan Kartu Invoice Berhasil (ganti konten modal) */
+    localStorage.setItem('jayys_last_invoice', invoice);
+    lastWaMessage =
 `Halo Jayys Storee! Saya mau konfirmasi pesanan top-up Robux.
 
 🧾 No. Invoice: ${invoice}
 🎮 Username Roblox: ${state.username}
-💎 Jumlah Robux: ${state.robux.toLocaleString('id-ID')} R$
-💵 Total Harga: ${rp(total)}
+💎 Jumlah Robux: ${state.robux.toLocaleString('id-ID')} R$` +
+(useEmailOrtu ? `\n📧 Opsi Email Ortu: + Jasa Email Ortu Rp 3.000` : '') + `
+💵 Total Harga: ${rp(total)}${useEmailOrtu ? ' (+ Jasa Email Ortu Rp 3.000)' : ''}
 🔗 Bukti Transfer (Drive): ${result.url}
 
 Berikut saya kirimkan juga foto screenshot bukti pembayarannya:`;
-    window.open(`https://wa.me/${CFG.WA_NUMBER}?text=${encodeURIComponent(msg)}`, '_blank');
-
-    waBtn.textContent = '✓ TERKIRIM — TERIMA KASIH!';
+    showInvoiceSuccess(invoice, total, useEmailOrtu);
     success = true;
-    $('waHint').textContent = 'Pesanan tercatat. Simpan nomor invoice kamu: ' + invoice;
-    setTimeout(() => { closeModal('qrisModal'); lockWaBtn(); }, 2500);
   } catch(e) {
     console.error(e);
     const errMsg = (e && e.name === 'AbortError')
@@ -559,12 +630,37 @@ Berikut saya kirimkan juga foto screenshot bukti pembayarannya:`;
   }
 });
 
+let lastWaMessage = '';
+
+function showInvoiceSuccess(invoice, total, useEmailOrtu) {
+  $('successInvoiceCode').textContent = invoice;
+  $('successUser').textContent = state.username;
+  $('successRobux').textContent = state.robux.toLocaleString('id-ID') + ' R$';
+  $('successEmailOrtu').innerHTML = useEmailOrtu
+    ? '<span class="text-lime">✓ Ya (+Rp 3.000)</span>'
+    : '<span class="text-muted">Tidak</span>';
+  $('successTotal').textContent = rp(total);
+  $('qrisModal').querySelectorAll('.qris-content').forEach(el => el.classList.add('hidden'));
+  $('invoiceSuccess').classList.remove('hidden');
+}
+
+$('copyInvoiceBtn').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText($('successInvoiceCode').textContent); } catch(e) {}
+  const b = $('copyInvoiceBtn');
+  b.textContent = 'TERSALIN ✓';
+  setTimeout(() => b.textContent = 'COPY KODE', 1500);
+});
+
+$('successWaBtn').addEventListener('click', () => {
+  window.open(`https://wa.me/${CFG.WA_NUMBER}?text=${encodeURIComponent(lastWaMessage)}`, '_blank');
+});
+
 function closeModal(id) { $(id).classList.add('hidden'); $(id).classList.remove('flex'); }
 $('closeQris').addEventListener('click', () => closeModal('qrisModal'));
 $('qrisModal').addEventListener('click', e => { if (e.target === $('qrisModal')) closeModal('qrisModal'); });
 
 $('copyNominal').addEventListener('click', async () => {
-  const t = priceOf(state.robux).toString();
+  const t = (priceOf(state.robux) + ($('emailOrtuCheck').checked ? EMAIL_ORTU_FEE : 0)).toString();
   try { await navigator.clipboard.writeText(t); } catch(e) {}
   const b = $('copyNominal');
   b.textContent = 'TERSALIN ✓';
@@ -660,7 +756,7 @@ $('adminReset').addEventListener('click', async () => {
 
 /* ---------- Cek Invoice ---------- */
 $('cekInvoiceNav').addEventListener('click', () => {
-  $('invoiceInput').value = '';
+  $('invoiceInput').value = localStorage.getItem('jayys_last_invoice') || '';
   $('invoiceResult').classList.add('hidden');
   $('invoiceModal').classList.remove('hidden');
   $('invoiceModal').classList.add('flex');
