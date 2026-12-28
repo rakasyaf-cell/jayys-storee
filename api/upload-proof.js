@@ -2,8 +2,8 @@
 // Dipakai untuk menghindari HTTP 302 redirect CORS di browser:
 // browser -> serverless function ini -> Apps Script (redirect diikuti di server).
 
-const DRIVE_SCRIPT_URL =
-  'https://script.google.com/macros/s/AKfycbygv2FWIAxrjrS6x1N-cF-V6XpywHpTKMWR8xdgXIhOEgE0Q5qjdyWklhnEhQWECSxi/exec';
+const DEPLOY_ID = 'AKfycbwmsFvnw7nP4tAliCUtUQFC6ymBrzw7Y18S3r6-L2IihLjHjChF0WdertVongbk44E';
+const SCRIPT_URL = 'https://script.google.com/macros/s/' + DEPLOY_ID + '/exec';
 
 module.exports = async (req, res) => {
   if (req.method !== 'POST') {
@@ -17,25 +17,24 @@ module.exports = async (req, res) => {
       return res.status(400).json({ error: 'Field "base64" dan "username" wajib diisi.' });
     }
 
-    const scriptRes = await fetch(DRIVE_SCRIPT_URL, {
+    const scriptRes = await fetch(SCRIPT_URL, {
       method: 'POST',
       redirect: 'follow',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify({ base64, username }),
     });
 
-    const text = await scriptRes.text();
+    const rawText = await scriptRes.text();
     try {
-      const data = JSON.parse(text);
+      const data = JSON.parse(rawText);
       return res.status(200).json(data);
     } catch (e) {
       return res.status(500).json({
-        error: 'Response dari Apps Script bukan JSON valid.',
-        status: scriptRes.status,
-        detail: text,
+        success: false,
+        message: 'Google Error: ' + rawText.slice(0, 150),
       });
     }
   } catch (err) {
-    return res.status(500).json({ error: err.message || String(err) });
+    return res.status(500).json({ success: false, message: err.message || String(err) });
   }
 };

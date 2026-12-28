@@ -490,8 +490,10 @@ $('waBtn').addEventListener('click', async () => {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ base64: base64, username: state.username }),
     });
-    const result = await resp.json();
-    if (!result || !result.url) throw new Error('Response Google Drive tidak valid.');
+    const result = await resp.json().catch(() => null);
+    if (!result || !result.url) {
+      throw new Error((result && (result.message || result.error)) || 'Response Google Drive tidak valid.');
+    }
     const invoice = result.invoice || 'JYST-????';
 
     /* 2. Simpan pesanan ke tabel orders di Supabase */
@@ -525,7 +527,7 @@ Berikut saya kirimkan juga foto screenshot bukti pembayarannya:`;
     setTimeout(() => { closeModal('qrisModal'); lockWaBtn(); }, 2500);
   } catch(e) {
     console.error(e);
-    alert('Gagal memproses pesanan: ' + (e.message || e) + '\nCoba periksa koneksi lalu ulangi.');
+    alert('Gagal memproses pesanan: ' + (err.message || e.message || e) + '\nCoba periksa koneksi lalu ulangi.');
     waBtn.disabled = false;
     waBtn.textContent = '✓ KONFIRMASI & KIRIM BUKTI KE ';
   }
