@@ -105,9 +105,9 @@ tailwind.config = {
     </div>
     <div id="pkgGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
     <div class="mt-3">
-      <label class="text-xs text-muted font-mono">CUSTOM (MIN. 10 ROBUX)</label>
+      <label class="text-xs text-muted font-mono">CUSTOM (MIN. 100 • KELIPATAN 100)</label>
       <div class="flex gap-2 mt-1">
-        <input id="customInput" type="number" min="10" placeholder="Misal: 1500"
+        <input id="customInput" type="number" min="100" step="100" placeholder="Misal: 600"
           class="flex-1 bg-base border border-line rounded-lg px-4 py-3 text-sm font-mono placeholder:text-muted/60 transition">
         <button id="customBtn" class="btn-lime font-semibold text-sm rounded-lg px-5 py-3">Pakai</button>
       </div>
@@ -272,7 +272,7 @@ async function saveToSupabase(fields) {
 }
 
 /* ---------- Step 2: paket ---------- */
-const PACKAGES = [80, 100, 200, 400, 800, 1000, 2000, 5000];
+const PACKAGES = [100, 200, 300, 400, 500, 800, 1000, 2000];
 function renderPackages() {
   $('rateLabel').textContent = rp(CFG.PRICE_PER_100);
   $('pkgGrid').innerHTML = PACKAGES.map(r => `
@@ -304,7 +304,9 @@ function updateOrder(robux) {
 
 $('customBtn').addEventListener('click', () => {
   const v = parseInt($('customInput').value);
-  if (!v || v < 10) return alert('Minimal custom 10 Robux.');
+  if (!v || v < 100 || v % 100 !== 0) {
+    return alert('Pembelian hanya melayani kelipatan 100 Robux (misal: 100, 200, 300, dst.), minimal 100 Robux.');
+  }
   document.querySelectorAll('.pkg').forEach(p => p.classList.remove('active'));
   updateOrder(v);
 });
