@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Jayys Storee — Top-Up Robux Cepat & Terpercaya</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23A3E635'/%3E%3Ctext x='32' y='47' text-anchor='middle' font-family='Arial,Helvetica,sans-serif' font-weight='900' font-size='42' fill='%2309090B'%3EJ%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
@@ -69,9 +70,9 @@ tailwind.config = {
   <!-- Hero strip -->
   <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
     <div class="rounded-xl border border-line bg-card p-4 card-hover"><p class="text-xs text-muted">Proses</p><p class="font-mono text-lime font-bold">≤ 5 MENIT</p></div>
-    <div class="rounded-xl border border-line bg-card p-4 card-hover"><p class="text-xs text-muted">Metode</p><p class="font-mono text-lime font-bold">QRIS DANA BISNIS</p></div>
+    <div class="rounded-xl border border-line bg-card p-4 card-hover"><p class="text-xs text-muted">Metode</p><p class="font-mono text-lime font-bold">QRIS ALL PAYMENT</p></div>
     <div class="rounded-xl border border-line bg-card p-4 card-hover"><p class="text-xs text-muted">Legal & Aman</p><p class="font-mono text-lime font-bold">100% AMAN</p></div>
-    <div class="rounded-xl border border-line bg-card p-4 card-hover"><p class="text-xs text-muted">Transaksi</p><p class="font-mono text-lime font-bold">12.400+ DONE</p></div>
+    <div class="rounded-xl border border-line bg-card p-4 card-hover"><p class="text-xs text-muted">Transaksi</p><p class="font-mono text-lime font-bold">500+ DONE</p></div>
   </div>
 
   <div class="glow-line"></div>
@@ -119,7 +120,7 @@ tailwind.config = {
       <span class="w-8 h-8 rounded-lg bg-lime/10 border border-lime/40 text-lime font-mono font-bold grid place-items-center text-sm">03</span>
       <div>
         <h2 class="font-semibold text-lg">Ringkasan & Pembayaran</h2>
-        <p class="text-xs text-muted">QRIS DANA Bisnis — scan, bayar, kirim bukti via .</p>
+        <p class="text-xs text-muted">QRIS ALL PAYMENT — scan, bayar, kirim bukti via .</p>
       </div>
     </div>
     <div class="rounded-xl border border-line bg-base p-4 font-mono text-sm space-y-2">
@@ -165,8 +166,8 @@ tailwind.config = {
       <button id="copyNominal" class="btn-lime text-xs font-bold rounded-lg px-3 py-2">COPY NOMINAL</button>
     </div>
     <ol class="text-xs text-muted space-y-1.5 list-decimal list-inside font-mono">
-      <li>Buka aplikasi DANA / m-Banking kamu.</li>
-      <li>Scan QRIS di atas (DANA Bisnis).</li>
+      <li>Buka aplikasi e-wallet atau M-Banking kamu.</li>
+      <li>Scan QRIS di atas menggunakan DANA, GoPay, OVO, ShopeePay, atau M-Banking apa saja.</li>
       <li>Bayar <b class="text-white">PERSIS</b> sesuai nominal total.</li>
       <li>Screenshot bukti transfer berhasil.</li>
     </ol>
@@ -368,7 +369,7 @@ $('payBtn').addEventListener('click', () => {
 💎 Jumlah Robux: ${state.robux.toLocaleString('id-ID')} R$
 💵 Total Harga: ${rp(total)}
 
-Berikut saya lampirkan bukti transfer QRIS DANA. Terima kasih!`;
+Berikut saya lampirkan bukti transfer QRIS. Terima kasih!`;
   $('waBtn').href = `https://wa.me/${CFG.WA_NUMBER}?text=${encodeURIComponent(msg)}`;
   $('qrisModal').classList.remove('hidden');
   $('qrisModal').classList.add('flex');
