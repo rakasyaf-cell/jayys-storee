@@ -232,7 +232,7 @@ tailwind.config = {
         <div class="flex justify-between"><span class="text-muted">Status</span><span class="text-yellow-400 font-bold">Perlu Dicek</span></div>
       </div>
       <p class="text-[11px] text-muted text-center">⚠ Simpan kode invoice di atas untuk mengecek status top-up kamu kapan saja.</p>
-      <button id="successWaBtn" class="w-full text-center bg-[#25D366] hover:brightness-110 active:scale-[.98] transition text-black font-bold rounded-lg py-4 text-sm">LANJUT KIRIM BUKTI KE →</button>
+      <a id="successWaBtn" href="#" target="_blank" rel="noopener noreferrer" class="w-full text-center bg-[#25D366] hover:brightness-110 active:scale-[.98] transition text-black font-bold rounded-lg py-4 text-sm">LANJUT KIRIM BUKTI KE →</a>
     </div>
   </div>
 </div>
@@ -642,6 +642,7 @@ function showInvoiceSuccess(invoice, total, useEmailOrtu) {
   $('successTotal').textContent = rp(total);
   $('qrisModal').querySelectorAll('.qris-content').forEach(el => el.classList.add('hidden'));
   $('invoiceSuccess').classList.remove('hidden');
+  $('successWaBtn').href = 'https://wa.me' + CFG.WA_NUMBER + '?text=' + encodeURIComponent(lastWaMessage);
 }
 
 $('copyInvoiceBtn').addEventListener('click', async () => {
@@ -649,10 +650,6 @@ $('copyInvoiceBtn').addEventListener('click', async () => {
   const b = $('copyInvoiceBtn');
   b.textContent = 'TERSALIN ✓';
   setTimeout(() => b.textContent = 'COPY KODE', 1500);
-});
-
-$('successWaBtn').addEventListener('click', () => {
-  window.open(`https://wa.me/${CFG.WA_NUMBER}?text=${encodeURIComponent(lastWaMessage)}`, '_blank');
 });
 
 function closeModal(id) { $(id).classList.add('hidden'); $(id).classList.remove('flex'); }
