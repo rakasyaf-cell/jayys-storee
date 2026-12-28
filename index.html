@@ -262,7 +262,7 @@ const CONFIG = {
   WA_NUMBER: '6281234567890',        // Nomor admin (format 62xxx) — fallback lokal
   PRICE_PER_100: 15500,              // Harga dasar per 100 Robux — fallback lokal
   ADMIN_PIN: '1234',                 // PIN dashboard admin — fallback lokal
-  DRIVE_SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbwmsFvnw7nP4tAliCUtUQFC6ymBrzw7Y18S3r6-L2IihLjHjChF0WdertVongbk44E/exec', // Google Apps Script upload bukti transfer
+  DRIVE_SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbygv2FWIAxrjrS6x1N-cF-V6XpywHpTKMWR8xdgXIhOEgE0Q5qjdyWklhnEhQWECSxi/exec', // Google Apps Script upload bukti transfer
 };
 const ORDER_STATUSES = ['Perlu Dicek', 'Diproses', 'Selesai', 'Ditolak'];
 const STATUS_BADGE = {
@@ -485,9 +485,9 @@ $('waBtn').addEventListener('click', async () => {
   try {
     /* 1. Kompres + upload bukti ke Google Drive via Apps Script */
     const base64 = await compressImage(proofFile);
-    const resp = await fetch(CONFIG.DRIVE_SCRIPT_URL, {
+    const resp = await fetch('/api/upload-proof', {
       method: 'POST',
-      headers: { 'Content-Type': 'text/plain' },
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ base64: base64, username: state.username }),
     });
     const result = await resp.json();
