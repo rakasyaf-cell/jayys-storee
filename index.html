@@ -660,68 +660,74 @@ $('waBtn').addEventListener('click', async () => {
   const useEmailOrtu = $('emailOrtuCheck').checked;
   const total = priceOf(state.robux) + (useEmailOrtu ? EMAIL_ORTU_FEE : 0);
   let success = false;
+  let invoice = null;
+  let proofUrl = null;
   waBtn.disabled = true;
-  setBtnProgress('1/3 Mengompres gambar...');
   try {
-    /* 1. Kompres + upload bukti ke Google Drive via Apps Script */
-    const base64 = await compressImage(proofFile);
-    setBtnProgress('2/3 Mengunggah bukti...');
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 15000);
-    let resp;
-    try {
-      resp = await fetch('/api/upload-proof', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ base64: base64, username: state.username }),
-        signal: controller.signal,
-      });
-    } finally {
-      clearTimeout(timeoutId);
-    }
-    const result = await resp.json().catch(() => null);
-    if (!result || !result.url) {
-      throw new Error((result && (result.message || result.error)) || 'Response Google Drive tidak valid.');
-    }
-    let invoice = result.invoice || 'JYST-????';
-    const buyerEmail = getEmail().value;
 
-    /* 2. Simpan pesanan ke tabel orders di Supabase */
-    setBtnProgress('3/3 Menyimpan invoice...');
-    if (supabaseClient) {
-      const { data, error } = await supabaseClient.from('orders').insert({
-        roblox_username: state.username,
-        robux_amount: state.robux,
-        total_price: total,
-        proof_url: result.url,
+  /* 1. Simpan pesanan ke Supabase dulu agar dapat kode invoice asli (JYST-0001) */
+  setBtnProgress('1/3 Menyimpan pesanan...');
+  if (!supabaseClient) throw new Error('Supabase belum terhubung. Pesanan tidak bisa diproses.');
+  const buyerEmail = getEmail().value;
+  const { data: orderData, error: orderError } = await supabaseClient.from('orders').insert([{
+    roblox_username: state.username,
+    robux_amount: state.robux,
+    parent_email_service: useEmailOrtu,
+    total_price: total,
+    email: buyerEmail,
+    status: 'Perlu Dicek',
+  }]).select().single();
+  if (orderError) {
+    showToast('Gagal menyimpan pesanan ke database: ' + orderError.message, 'error');
+    throw orderError;
+  }
+  invoice = orderData.invoice_code;
+
+  /* 2. Kompres + upload bukti ke Google Drive, nama file memakai kode invoice asli */
+  setBtnProgress('2/3 Mengunggah bukti...');
+  const base64 = await compressImage(proofFile);
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 15000);
+  let resp;
+  try {
+    resp = await fetch('/api/upload-proof', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ base64: base64, username: state.username, invoice_code: invoice }),
+      signal: controller.signal,
+    });
+  } finally {
+    clearTimeout(timeoutId);
+  }
+  const result = await resp.json().catch(() => null);
+  if (!result || !result.url) {
+    throw new Error((result && (result.message || result.error)) || 'Response Google Drive tidak valid.');
+  }
+  proofUrl = result.url;
+
+  /* 3. Update proof_url di Supabase + kirim email invoice */
+  setBtnProgress('3/3 Menyimpan invoice...');
+  await supabaseClient.from('orders').update({ proof_url: proofUrl }).eq('id', orderData.id);
+  try {
+    await fetch('/api/upload-proof', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: 'send_invoice',
         email: buyerEmail,
-        status: 'Perlu Dicek',
-      }).select().single();
-      if (error) throw error;
-      if (data && data.invoice_code) invoice = data.invoice_code;
-    }
+        invoice_code: invoice,
+        username: state.username,
+        robux_amount: state.robux,
+        parent_email_service: useEmailOrtu,
+        total_price: total,
+        proof_url: proofUrl,
+      }),
+    });
+  } catch(e) { console.warn('Kirim email invoice gagal (pesanan tetap tercatat):', e); }
 
-    /* 3. Kirim data invoice ke Google Apps Script untuk email invoice */
-    try {
-      await fetch('/api/upload-proof', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          action: 'send_invoice',
-          email: buyerEmail,
-          invoice_code: invoice,
-          username: state.username,
-          robux_amount: state.robux,
-          parent_email_service: useEmailOrtu,
-          total_price: total,
-          proof_url: result.url,
-        }),
-      });
-    } catch(e) { console.warn('Kirim email invoice gagal (pesanan tetap tercatat):', e); }
-
-    /* 3. Tampilkan Kartu Invoice Berhasil (ganti konten modal) */
-    localStorage.setItem('jayys_last_invoice', invoice);
-    lastWaMessage =
+  /* Selesai: tampilkan Kartu Invoice Berhasil (ganti konten modal) */
+  localStorage.setItem('jayys_last_invoice', invoice);
+  lastWaMessage =
 `Halo Jayys Storee! Saya mau konfirmasi pesanan top-up Robux.
 
 🧾 No. Invoice: ${invoice}
@@ -729,11 +735,11 @@ $('waBtn').addEventListener('click', async () => {
 💎 Jumlah Robux: ${state.robux.toLocaleString('id-ID')} R$` +
 (useEmailOrtu ? `\n📧 Opsi Email Ortu: + Jasa Email Ortu Rp 3.000` : '') + `
 💵 Total Harga: ${rp(total)}${useEmailOrtu ? ' (+ Jasa Email Ortu Rp 3.000)' : ''}
-🔗 Bukti Transfer (Drive): ${result.url}
+🔗 Bukti Transfer (Drive): ${proofUrl}
 
 Berikut saya kirimkan juga foto screenshot bukti pembayarannya:`;
-    showInvoiceSuccess(invoice, total, useEmailOrtu);
-    success = true;
+  showInvoiceSuccess(invoice, total, useEmailOrtu);
+  success = true;
   } catch(e) {
     console.error(e);
     const errMsg = (e && e.name === 'AbortError')
