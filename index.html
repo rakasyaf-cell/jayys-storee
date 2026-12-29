@@ -90,8 +90,12 @@ tailwind.config = {
       </div>
     </div>
     <div class="flex gap-2">
-      <input id="usernameInput" type="text" placeholder="Contoh: builderman"
-        class="flex-1 bg-base border border-line rounded-lg px-4 py-3 text-sm font-mono placeholder:text-muted/60 transition">
+      <div class="relative flex-1">
+        <input id="usernameInput" type="text" placeholder="Contoh: builderman"
+          class="w-full bg-base border border-line rounded-lg pl-4 pr-10 py-3 text-sm font-mono placeholder:text-muted/60 transition">
+        <button id="clearUsernameBtn" type="button" aria-label="Hapus username"
+          class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-md text-muted hover:text-white hover:bg-line/60 grid place-items-center text-lg leading-none">×</button>
+      </div>
       <button id="checkBtn" class="btn-lime font-semibold text-sm rounded-lg px-5 py-3">Cek Akun</button>
     </div>
     <div id="accountResult" class="mt-4 hidden"></div>
@@ -122,6 +126,20 @@ tailwind.config = {
     <div class="flex items-center gap-3 mb-4">
       <span class="w-8 h-8 rounded-lg bg-lime/10 border border-lime/40 text-lime font-mono font-bold grid place-items-center text-sm">03</span>
       <div>
+        <h2 class="font-semibold text-lg">Email Penerima Invoice</h2>
+        <p class="text-xs text-muted">Salinan kode & detail invoice akan dikirimkan ke email ini (opsional).</p>
+      </div>
+    </div>
+    <input id="emailInput" type="email" placeholder="nama@email.com" autocomplete="email"
+      class="w-full bg-base border border-line rounded-lg px-4 py-3 text-sm font-mono placeholder:text-muted/60 transition">
+    <p id="emailHint" class="text-[11px] text-muted font-mono mt-2">Kosongkan jika tidak ingin menerima invoice via email.</p>
+  </section>
+
+  <!-- STEP 4 -->
+  <section class="rounded-2xl border border-line bg-card p-5 sm:p-6">
+    <div class="flex items-center gap-3 mb-4">
+      <span class="w-8 h-8 rounded-lg bg-lime/10 border border-lime/40 text-lime font-mono font-bold grid place-items-center text-sm">04</span>
+      <div>
         <h2 class="font-semibold text-lg">Ringkasan & Pembayaran</h2>
         <p class="text-xs text-muted">QRIS ALL PAYMENT — scan, bayar, kirim bukti via .</p>
       </div>
@@ -130,18 +148,26 @@ tailwind.config = {
       <div class="flex justify-between"><span class="text-muted">Akun</span><span id="sumUser" class="text-lime">—</span></div>
       <div class="flex justify-between"><span class="text-muted">Robux</span><span id="sumRobux">—</span></div>
       <div class="flex justify-between"><span class="text-muted">Harga</span><span id="sumRate">—</span></div>
+      <div id="sumEmailRow" class="hidden justify-between gap-4"><span class="text-muted shrink-0">Email</span><span id="sumEmail" class="text-lime truncate"></span></div>
       <div class="glow-line my-2"></div>
       <div class="flex justify-between text-base"><span class="font-semibold">TOTAL</span><span id="sumTotal" class="text-lime font-bold">Rp 0</span></div>
     </div>
     <button id="payBtn" disabled class="btn-lime w-full mt-4 font-bold rounded-lg py-4 text-base">LANJUT PEMBAYARAN →</button>
   </section>
 
-  <footer class="pt-4 pb-10 text-center text-xs text-muted space-y-2">
+  <footer class="pt-4 pb-28 sm:pb-24 text-center text-xs text-muted space-y-2">
     <div class="glow-line mb-4"></div>
     <p>© 2026 Jayys Storee — Top-Up Robux tercepat se-Rumput Tetangga.</p>
     <button id="adminBtn" class="font-mono text-muted/60 hover:text-lime transition text-[11px]">Admin</button>
   </footer>
 </main>
+
+<!-- FAB WhatsApp Bantuan -->
+<a id="waFab" href="https://wa.me/6283841649606?text=Halo%20Admin%20Jayys%20Storee%2C%20saya%20butuh%20bantuan%20terkait%20top-up%20Robux." target="_blank" rel="noopener noreferrer"
+  class="fixed bottom-5 right-4 sm:right-6 z-30 flex items-center gap-2 rounded-full bg-[#25D366] hover:brightness-110 active:scale-95 transition text-black font-bold text-sm px-4 py-3 shadow-[0_8px_24px_-6px_rgba(37,211,102,.6)] border border-lime/40">
+  <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+  <span>Butuh Bantuan?</span>
+</a>
 
 <!-- Syarat & Ketentuan Modal -->
 <div id="termsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
@@ -443,6 +469,38 @@ $('customBtn').addEventListener('click', () => {
   updateOrder(v);
 });
 
+/* ---------- Step 1: tombol clear username ---------- */
+const usernameInput = $('usernameInput');
+const clearUsernameBtn = $('clearUsernameBtn');
+usernameInput.addEventListener('input', () => {
+  clearUsernameBtn.classList.toggle('hidden', usernameInput.value.trim().length === 0);
+});
+clearUsernameBtn.addEventListener('click', () => {
+  usernameInput.value = '';
+  clearUsernameBtn.classList.add('hidden');
+  $('accountResult').classList.add('hidden');
+  $('accountResult').innerHTML = '';
+  state.username = null;
+  if (state.robux) updateOrder(state.robux);
+  usernameInput.focus();
+});
+
+/* ---------- Step 3: email invoice ---------- */
+function getEmail() {
+  const v = $('emailInput').value.trim();
+  const ok = !v || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+  $('emailHint').textContent = ok
+    ? 'Kosongkan jika tidak ingin menerima invoice via email.'
+    : '⚠ Format email tidak valid.';
+  $('emailHint').classList.toggle('text-red-400', !ok);
+  return { value: v || null, ok };
+}
+$('emailInput').addEventListener('input', () => {
+  const { value: email } = getEmail();
+  $('sumEmail').textContent = email || '—';
+  $('sumEmailRow').classList.toggle('hidden', !email);
+});
+
 /* ---------- Step 1: cek akun Roblox + fallback ---------- */
 $('checkBtn').addEventListener('click', async () => {
   const name = $('usernameInput').value.trim();
@@ -562,6 +620,9 @@ function currentTotal() {
 
 $('payBtn').addEventListener('click', () => {
   if (!state.username || !state.robux) return;
+  if (!getEmail().ok) {
+    return showToast('Format email tidak valid. Perbaiki atau kosongkan kolom email.', 'error');
+  }
   $('emailOrtuCheck').checked = false;
   $('termsTotal').textContent = rp(priceOf(state.robux));
   openModal('termsModal');
@@ -621,6 +682,7 @@ $('waBtn').addEventListener('click', async () => {
       throw new Error((result && (result.message || result.error)) || 'Response Google Drive tidak valid.');
     }
     const invoice = result.invoice || 'JYST-????';
+    const buyerEmail = getEmail().value;
 
     /* 2. Simpan pesanan ke tabel orders di Supabase */
     setBtnProgress('3/3 Menyimpan invoice...');
@@ -631,10 +693,29 @@ $('waBtn').addEventListener('click', async () => {
         robux_amount: state.robux,
         total_price: total,
         proof_url: result.url,
+        email: buyerEmail,
         status: 'Perlu Dicek',
       });
       if (error) throw error;
     }
+
+    /* 3. Kirim data invoice ke Google Apps Script untuk email invoice */
+    try {
+      await fetch('/api/upload-proof', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'send_invoice',
+          email: buyerEmail,
+          invoice_code: invoice,
+          username: state.username,
+          robux_amount: state.robux,
+          parent_email_service: useEmailOrtu,
+          total_price: total,
+          proof_url: result.url,
+        }),
+      });
+    } catch(e) { console.warn('Kirim email invoice gagal (pesanan tetap tercatat):', e); }
 
     /* 3. Tampilkan Kartu Invoice Berhasil (ganti konten modal) */
     localStorage.setItem('jayys_last_invoice', invoice);
@@ -900,6 +981,18 @@ $('adminRefreshOrders').addEventListener('click', loadAdminOrders);
 
 renderPackages();
 syncFromSupabase();
+
+/* ---------- FAB : nomor admin dari CFG (store_settings Supabase) ---------- */
+(function initWaFab() {
+  const msg = 'Halo Admin Jayys Storee, saya butuh bantuan terkait top-up Robux.';
+  function setFab() {
+    const num = String(CFG.WA_NUMBER || CONFIG.WA_NUMBER).replace(/[^0-9]/g, '');
+    $('waFab').href = 'https://wa.me/' + num + '?text=' + encodeURIComponent(msg);
+  }
+  setFab();
+  const origSync = syncFromSupabase;
+  syncFromSupabase = async function() { await origSync(); setFab(); };
+})();
 </script>
 </body>
 </html>

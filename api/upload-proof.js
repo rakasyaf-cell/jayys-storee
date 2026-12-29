@@ -12,7 +12,25 @@ module.exports = async function handler(req, res) {
   }
 
   try {
-    const { base64, username } = req.body || {};
+    const { base64, username, action } = req.body || {};
+    if (action === 'send_invoice') {
+      const { email, invoice_code, robux_amount, parent_email_service, total_price, proof_url } = req.body;
+      if (!invoice_code) {
+        return res.status(400).json({ error: 'Field "invoice_code" wajib diisi.' });
+      }
+      const scriptRes = await fetch(SCRIPT_URL, {
+        method: 'POST',
+        redirect: 'follow',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action, email, invoice_code, username, robux_amount, parent_email_service, total_price, proof_url }),
+      });
+      const rawText = await scriptRes.text();
+      try {
+        return res.status(200).json(JSON.parse(rawText));
+      } catch (e) {
+        return res.status(500).json({ success: false, message: 'Google Error: ' + rawText.slice(0, 150) });
+      }
+    }
     if (!base64 || !username) {
       return res.status(400).json({ error: 'Field "base64" dan "username" wajib diisi.' });
     }
