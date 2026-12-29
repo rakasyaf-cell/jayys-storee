@@ -45,6 +45,53 @@ tailwind.config = {
   .status-dot { animation: pulseDot 1.4s infinite; }
   .scan-line { position:absolute; left:0; right:0; height:2px; background:linear-gradient(90deg,transparent,#A3E635AA,transparent); animation: scan 2.5s linear infinite; }
   @keyframes scan { 0%{top:6%} 50%{top:92%} 100%{top:6%} }
+
+  /* ===== Theme 2: Neo-Brutalism (default tetap Cyber Dark) ===== */
+  html[data-theme="neo-brutalism"] body { background:#FFFDF5; color:#111; }
+  html[data-theme="neo-brutalism"] ::selection { background:#FFE600; color:#000; }
+  html[data-theme="neo-brutalism"] .glow-line { background:#111; height:2px; }
+  html[data-theme="neo-brutalism"] .bg-card, html[data-theme="neo-brutalism"] .bg-card\/60 { background:#FFFFFF !important; }
+  html[data-theme="neo-brutalism"] .bg-base { background:#F4F0EA !important; border-width:2px !important; border-color:#000 !important; border-radius:8px !important; box-shadow:3px 3px 0 #000 !important; }
+  html[data-theme="neo-brutalism"] section, html[data-theme="neo-brutalism"] .bg-card { border-width:3px !important; border-color:#000 !important; border-radius:8px !important; box-shadow:4px 4px 0 #000 !important; }
+  html[data-theme="neo-brutalism"] .border-line { border-color:#000 !important; }
+  html[data-theme="neo-brutalism"] .rounded-2xl { border-radius:8px !important; }
+  html[data-theme="neo-brutalism"] .rounded-xl { border-radius:8px !important; }
+  html[data-theme="neo-brutalism"] .rounded-lg { border-radius:6px !important; }
+  html[data-theme="neo-brutalism"] .rounded-md { border-radius:6px !important; }
+  html[data-theme="neo-brutalism"] .text-lime, html[data-theme="neo-brutalism"] .text-white { color:#111111 !important; }
+  html[data-theme="neo-brutalism"] .text-muted { color:#55504A !important; }
+  html[data-theme="neo-brutalism"] .text-yellow-400 { color:#7A5A00 !important; }
+  html[data-theme="neo-brutalism"] .text-green-400 { color:#0B4D2C !important; }
+  html[data-theme="neo-brutalism"] .text-blue-400 { color:#0B5FB8 !important; }
+  html[data-theme="neo-brutalism"] .text-red-400 { color:#B3001B !important; }
+  html[data-theme="neo-brutalism"] .bg-lime { background:#FFE600 !important; }
+  html[data-theme="neo-brutalism"] .bg-lime\/5 { background:#FFFBE0 !important; }
+  html[data-theme="neo-brutalism"] .bg-lime\/10, html[data-theme="neo-brutalism"] .bg-lime\/20 { background:#FFF3B0 !important; }
+  html[data-theme="neo-brutalism"] .border-lime\/30, html[data-theme="neo-brutalism"] .border-lime\/40 { border-color:#000 !important; }
+  html[data-theme="neo-brutalism"] .bg-yellow-500\/10 { background:#FFE600 !important; }
+  html[data-theme="neo-brutalism"] .bg-blue-500\/10 { background:#38BDF8 !important; }
+  html[data-theme="neo-brutalism"] .bg-green-500\/5 { background:#D9FFE9 !important; }
+  html[data-theme="neo-brutalism"] .bg-green-500\/10 { background:#00E676 !important; }
+  html[data-theme="neo-brutalism"] .bg-red-500\/5 { background:#FFE3E3 !important; }
+  html[data-theme="neo-brutalism"] .bg-red-500\/10 { background:#FFD7D7 !important; }
+  html[data-theme="neo-brutalism"] .border-yellow-500\/50, html[data-theme="neo-brutalism"] .border-blue-500\/50, html[data-theme="neo-brutalism"] .border-green-500\/40, html[data-theme="neo-brutalism"] .border-green-500\/50, html[data-theme="neo-brutalism"] .border-red-500\/40, html[data-theme="neo-brutalism"] .border-red-500\/50 { border-color:#000 !important; }
+  html[data-theme="neo-brutalism"] .btn-lime { background:#FFE600 !important; color:#111 !important; border:2px solid #000 !important; border-radius:6px !important; box-shadow:3px 3px 0 #000 !important; transition:transform .1s ease, box-shadow .1s ease !important; }
+  html[data-theme="neo-brutalism"] .btn-lime:hover { transform:translate(-1px,-1px); box-shadow:4px 4px 0 #000 !important; }
+  html[data-theme="neo-brutalism"] .btn-lime:active { transform:translate(2px,2px); box-shadow:1px 1px 0 #000 !important; }
+  html[data-theme="neo-brutalism"] .btn-lime:disabled { background:#E5E2D8 !important; color:#9A968C !important; box-shadow:none !important; transform:none !important; }
+  html[data-theme="neo-brutalism"] .pkg { background:#F4F0EA !important; border-width:2px !important; border-color:#000 !important; border-radius:8px !important; box-shadow:3px 3px 0 #000 !important; }
+  html[data-theme="neo-brutalism"] .pkg:hover { transform:translate(-1px,-1px); box-shadow:4px 4px 0 #000 !important; }
+  html[data-theme="neo-brutalism"] .pkg:active { transform:translate(2px,2px); box-shadow:1px 1px 0 #000 !important; }
+  html[data-theme="neo-brutalism"] .pkg.active { border-color:#000 !important; background:#00E676 !important; box-shadow:0 0 0 2px #000, 3px 3px 0 #000 !important; }
+  html[data-theme="neo-brutalism"] input:focus { border-color:#000 !important; box-shadow:3px 3px 0 #38BDF8 !important; }
+  html[data-theme="neo-brutalism"] #waFab, html[data-theme="neo-brutalism"] #successWaBtn { border:2px solid #000 !important; border-radius:8px !important; box-shadow:3px 3px 0 #000 !important; }
+  html[data-theme="neo-brutalism"] #waFab:active, html[data-theme="neo-brutalism"] #successWaBtn:active { transform:translate(2px,2px); box-shadow:1px 1px 0 #000 !important; }
+  html[data-theme="neo-brutalism"] #themeToggle { background:#00E676 !important; color:#111 !important; border:2px solid #000 !important; border-radius:6px !important; box-shadow:3px 3px 0 #000 !important; }
+  html[data-theme="neo-brutalism"] #themeToggle:active { transform:translate(2px,2px); box-shadow:1px 1px 0 #000 !important; }
+  html[data-theme="neo-brutalism"] .toast-item { background:#FFFFFF !important; color:#111 !important; border:2px solid #000 !important; border-radius:8px !important; box-shadow:4px 4px 0 #000 !important; }
+  html[data-theme="neo-brutalism"] .toast-item .text-red-500 { color:#B3001B !important; }
+  html[data-theme="neo-brutalism"] .toast-item .text-yellow-500 { color:#7A5A00 !important; }
+  html[data-theme="neo-brutalism"] .toast-item .text-\[\#A3E635\] { color:#0B4D2C !important; }
 </style>
 </head>
 <body class="font-grotesk min-h-screen">
@@ -60,6 +107,7 @@ tailwind.config = {
       </div>
     </div>
     <div class="flex items-center gap-3">
+      <button id="themeToggle" title="Ganti tema" class="text-xs font-mono font-bold text-lime border border-lime/40 bg-lime/10 hover:bg-lime/20 rounded-lg px-3 py-2 transition">🌙 DARK</button>
       <button id="cekInvoiceNav" class="text-xs font-mono font-bold text-lime border border-lime/40 bg-lime/10 hover:bg-lime/20 rounded-lg px-3 py-2 transition">🧾 CEK INVOICE</button>
       <div class="hidden sm:flex items-center gap-2 text-xs font-mono text-muted">
         <span class="w-2 h-2 rounded-full bg-lime status-dot"></span> SERVER ONLINE
@@ -989,6 +1037,24 @@ window.updateOrderStatus = async function(invoiceCode, newStatus) {
 };
 
 $('adminRefreshOrders').addEventListener('click', loadAdminOrders);
+
+/* ---------- Theme Switcher (murni visual, tanpa menyentuh alur checkout) ---------- */
+(function initTheme() {
+  const KEY = 'jayys_theme';
+  const root = document.documentElement;
+  const btn = $('themeToggle');
+  const apply = t => {
+    if (t === 'neo-brutalism') root.setAttribute('data-theme', 'neo-brutalism');
+    else root.removeAttribute('data-theme');
+    if (btn) btn.textContent = t === 'neo-brutalism' ? '⚡ BRUTAL' : '🌙 DARK';
+  };
+  apply(localStorage.getItem(KEY) || '');
+  if (btn) btn.addEventListener('click', () => {
+    const next = root.getAttribute('data-theme') === 'neo-brutalism' ? '' : 'neo-brutalism';
+    localStorage.setItem(KEY, next);
+    apply(next);
+  });
+})();
 
 renderPackages();
 syncFromSupabase();
