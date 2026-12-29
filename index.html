@@ -653,6 +653,8 @@ $('termsModal').addEventListener('click', e => { if (e.target === $('termsModal'
 
 $('waBtn').addEventListener('click', async () => {
   if (!proofFile || !state.username || !state.robux) return;
+  if (window.__waProcessing) return;
+  window.__waProcessing = true;
   const waBtn = $('waBtn');
   const waBtnOriginalText = '✓ KONFIRMASI & KIRIM BUKTI KE ';
   const useEmailOrtu = $('emailOrtuCheck').checked;
@@ -681,22 +683,22 @@ $('waBtn').addEventListener('click', async () => {
     if (!result || !result.url) {
       throw new Error((result && (result.message || result.error)) || 'Response Google Drive tidak valid.');
     }
-    const invoice = result.invoice || 'JYST-????';
+    let invoice = result.invoice || 'JYST-????';
     const buyerEmail = getEmail().value;
 
     /* 2. Simpan pesanan ke tabel orders di Supabase */
     setBtnProgress('3/3 Menyimpan invoice...');
     if (supabaseClient) {
-      const { error } = await supabaseClient.from('orders').insert({
-        invoice_code: invoice,
+      const { data, error } = await supabaseClient.from('orders').insert({
         roblox_username: state.username,
         robux_amount: state.robux,
         total_price: total,
         proof_url: result.url,
         email: buyerEmail,
         status: 'Perlu Dicek',
-      });
+      }).select().single();
       if (error) throw error;
+      if (data && data.invoice_code) invoice = data.invoice_code;
     }
 
     /* 3. Kirim data invoice ke Google Apps Script untuk email invoice */
@@ -743,7 +745,10 @@ Berikut saya kirimkan juga foto screenshot bukti pembayarannya:`;
     if (!success) {
       waBtn.textContent = waBtnOriginalText;
       waBtn.disabled = false;
+    } else {
+      waBtn.textContent = waBtnOriginalText;
     }
+    window.__waProcessing = false;
   }
 });
 
