@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Masuk — Jayys Storee</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23A3E635'/%3E%3Ctext x='32' y='47' text-anchor='middle' font-family='Arial,Helvetica,sans-serif' font-weight='900' font-size='42' fill='%2309090B'%3EJ%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          base: '#09090B',
+          card: '#121215',
+          line: '#27272A',
+          lime: '#A3E635',
+          muted: '#71717A',
+        },
+        fontFamily: {
+          grotesk: ['"Space Grotesk"', 'sans-serif'],
+          mono: ['"JetBrains Mono"', 'monospace'],
+        }
+      }
+    }
+  }
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  body { background: #09090B; color: #FAFAFA; }
+  ::selection { background: #A3E635; color: #09090B; }
+  .glow-line { background: linear-gradient(90deg, transparent, #A3E63555, transparent); height: 1px; }
+  input:focus { outline: none; border-color: #A3E635 !important; box-shadow: 0 0 0 1px #A3E635; }
+  .btn-lime { background:#A3E635; color:#09090B; transition: filter .15s ease, transform .1s ease; }
+  .btn-lime:hover { filter: brightness(1.1); }
+  .btn-lime:active { transform: scale(.98); }
+  .btn-lime:disabled { opacity:.4; cursor:not-allowed; filter:none; }
+  @keyframes pulseDot { 0%,100%{opacity:.3} 50%{opacity:1} }
+  .status-dot { animation: pulseDot 1.4s infinite; }
+  .tab-btn { transition: color .15s ease, border-color .15s ease, background .15s ease; }
+  .tab-btn.active { color:#09090B; background:#A3E635; border-color:#A3E635; }
+
+  /* ===== 3D Tilt ===== */
+  .tilt-scene { perspective: 1000px; }
+  #loginCard { transform-style: preserve-3d; will-change: transform; }
+  .pw-meter-seg { height:6px; border-radius:3px; background:#27272A; transition: background .25s ease; }
+  .pw-meter-seg.on-1 { background:#EF4444; }
+  .pw-meter-seg.on-2 { background:#F59E0B; }
+  .pw-meter-seg.on-3 { background:#A3E635; }
+  .pw-meter-seg.on-4 { background:#22C55E; }
+
+  /* ===== Shake ===== */
+  @keyframes shakeCard {
+    0%,100% { translate: 0 0; }
+    15% { translate: -10px 0; }
+    30% { translate: 9px 0; }
+    45% { translate: -7px 0; }
+    60% { translate: 5px 0; }
+    75% { translate: -3px 0; }
+  }
+  .shake { animation: shakeCard .5s ease; }
+
+  /* ===== Theme 2: Neo-Brutalism (default tetap Cyber Dark) ===== */
+  html[data-theme="neo-brutalism"] body { background:#FFFDF5; color:#111; }
+  html[data-theme="neo-brutalism"] ::selection { background:#FFE600; color:#000; }
+  html[data-theme="neo-brutalism"] .glow-line { background:#111; height:2px; }
+  html[data-theme="neo-brutalism"] .bg-card, html[data-theme="neo-brutalism"] .bg-card\/60 { background:#FFFFFF !important; }
+  html[data-theme="neo-brutalism"] section, html[data-theme="neo-brutalism"] .bg-card { border-width:3px !important; border-color:#000 !important; border-radius:8px !important; box-shadow:4px 4px 0 #000 !important; }
+  html[data-theme="neo-brutalism"] header { border-width:3px !important; border-color:#000 !important; }
+  html[data-theme="neo-brutalism"] .border-line { border-color:#000 !important; }
+  html[data-theme="neo-brutalism"] .rounded-2xl { border-radius:8px !important; }
+  html[data-theme="neo-brutalism"] .rounded-xl { border-radius:8px !important; }
+  html[data-theme="neo-brutalism"] .rounded-lg { border-radius:6px !important; }
+  html[data-theme="neo-brutalism"] .rounded-md { border-radius:6px !important; }
+  html[data-theme="neo-brutalism"] .rounded-full { border-radius:0 !important; }
+  html[data-theme="neo-brutalism"] .text-lime, html[data-theme="neo-brutalism"] .text-white { color:#111111 !important; }
+  html[data-theme="neo-brutalism"] .text-muted { color:#55504A !important; }
+  html[data-theme="neo-brutalism"] .text-yellow-400 { color:#7A5A00 !important; }
+  html[data-theme="neo-brutalism"] .text-green-400 { color:#0B4D2C !important; }
+  html[data-theme="neo-brutalism"] .text-blue-400 { color:#0B5FB8 !important; }
+  html[data-theme="neo-brutalism"] .text-red-400 { color:#B3001B !important; }
+  html[data-theme="neo-brutalism"] .bg-lime { background:#FFE600 !important; }
+  html[data-theme="neo-brutalism"] .bg-lime\/5 { background:#FFFBE0 !important; }
+  html[data-theme="neo-brutalism"] .bg-lime\/10, html[data-theme="neo-brutalism"] .bg-lime\/20 { background:#FFF3B0 !important; }
+  html[data-theme="neo-brutalism"] .border-lime\/30, html[data-theme="neo-brutalism"] .border-lime\/40 { border-color:#000 !important; }
+  html[data-theme="neo-brutalism"] .bg-yellow-500\/10 { background:#FFE600 !important; }
+  html[data-theme="neo-brutalism"] .bg-green-500\/5 { background:#D9FFE9 !important; }
+  html[data-theme="neo-brutalism"] .bg-green-500\/10 { background:#00E676 !important; }
+  html[data-theme="neo-brutalism"] .bg-red-500\/5 { background:#FFE3E3 !important; }
+  html[data-theme="neo-brutalism"] .bg-red-500\/10 { background:#FFD7D7 !important; }
+  html[data-theme="neo-brutalism"] .border-yellow-500\/50, html[data-theme="neo-brutalism"] .border-blue-500\/50, html[data-theme="neo-brutalism"] .border-green-500\/40, html[data-theme="neo-brutalism"] .border-green-500\/50, html[data-theme="neo-brutalism"] .border-red-500\/40, html[data-theme="neo-brutalism"] .border-red-500\/50 { border-color:#000 !important; }
+  html[data-theme="neo-brutalism"] .btn-lime { background:#FFE600 !important; color:#111 !important; border:2px solid #000 !important; border-radius:6px !important; box-shadow:3px 3px 0 #000 !important; transition:transform .1s ease, box-shadow .1s ease !important; }
+  html[data-theme="neo-brutalism"] .btn-lime:hover { transform:translate(-1px,-1px); box-shadow:4px 4px 0 #000 !important; }
+  html[data-theme="neo-brutalism"] .btn-lime:active { transform:translate(2px,2px); box-shadow:1px 1px 0 #000 !important; }
+  html[data-theme="neo-brutalism"] .btn-lime:disabled { background:#E5E2D8 !important; color:#9A968C !important; box-shadow:none !important; transform:none !important; }
+  html[data-theme="neo-brutalism"] .btn-google { border:2px solid #000 !important; border-radius:6px !important; box-shadow:3px 3px 0 #000 !important; background:#FFF !important; color:#111 !important; }
+  html[data-theme="neo-brutalism"] .btn-google:active { transform:translate(2px,2px); box-shadow:1px 1px 0 #000 !important; }
+  html[data-theme="neo-brutalism"] .tab-btn { border:2px solid #000 !important; border-radius:6px !important; box-shadow:2px 2px 0 #000 !important; }
+  html[data-theme="neo-brutalism"] .tab-btn.active { background:#00E676 !important; border-color:#000 !important; color:#111 !important; }
+  html[data-theme="neo-brutalism"] input:focus { border-color:#000 !important; box-shadow:3px 3px 0 #38BDF8 !important; }
+  html[data-theme="neo-brutalism"] #themeToggle { background:#00E676 !important; color:#111 !important; border:2px solid #000 !important; border-radius:6px !important; box-shadow:3px 3px 0 #000 !important; }
+  html[data-theme="neo-brutalism"] #themeToggle:active { transform:translate(2px,2px); box-shadow:1px 1px 0 #000 !important; }
+  html[data-theme="neo-brutalism"] .pw-meter-seg { background:#E5E2D8 !important; border:1px solid #000 !important; }
+  html[data-theme="neo-brutalism"] .pw-meter-seg.on-1 { background:#B3001B !important; }
+  html[data-theme="neo-brutalism"] .pw-meter-seg.on-2 { background:#7A5A00 !important; }
+  html[data-theme="neo-brutalism"] .pw-meter-seg.on-3 { background:#0B4D2C !important; }
+  html[data-theme="neo-brutalism"] .pw-meter-seg.on-4 { background:#0B4D2C !important; }
+</style>
+</head>
+<body class="font-grotesk min-h-screen">
+
+<main class="min-h-screen flex items-center justify-center px-4 py-10">
+  <div class="tilt-scene w-full max-w-sm">
+
+    <!-- ===== Kartu Login (3D tilt target) ===== -->
+    <section id="loginCard" class="rounded-2xl border border-line bg-card p-6 sm:p-7 space-y-5">
+
+      <!-- Brand -->
+      <div class="text-center space-y-2 select-none">
+        <div class="w-12 h-12 mx-auto rounded-lg bg-lime grid place-items-center font-mono font-bold text-base text-base text-xl">J</div>
+        <h1 class="font-bold text-xl tracking-tight">JAYYS <span class="text-lime">STOREE</span></h1>
+        <p class="text-[11px] text-muted font-mono">MASUK UNTUK LANJUT TOP-UP ROBUX</p>
+      </div>
+
+      <div class="glow-line"></div>
+
+      <!-- Tab Login / Daftar -->
+      <div class="grid grid-cols-2 gap-2 font-mono text-xs font-bold">
+        <button id="tabLogin" class="tab-btn active border border-line rounded-lg py-2.5">MASUK</button>
+        <button id="tabRegister" class="tab-btn border border-line rounded-lg py-2.5 text-muted">DAFTAR</button>
+      </div>
+
+      <!-- Pesan sukses / error -->
+      <div id="authMsg" class="hidden rounded-xl border p-3 text-xs font-mono leading-relaxed"></div>
+
+      <!-- ===== Mode Login ===== -->
+      <form id="loginForm" class="space-y-3" novalidate>
+        <div>
+          <label class="text-xs font-mono text-muted">EMAIL</label>
+          <input id="loginEmail" type="email" autocomplete="email" placeholder="nama@email.com"
+            class="w-full bg-base border border-line rounded-lg px-4 py-3 text-sm font-mono mt-1 placeholder:text-muted/60 transition">
+        </div>
+        <div>
+          <label class="text-xs font-mono text-muted">PASSWORD</label>
+          <div class="relative mt-1">
+            <input id="loginPassword" type="password" autocomplete="current-password" placeholder="••••••••"
+              class="w-full bg-base border border-line rounded-lg px-4 pr-12 py-3 text-sm font-mono placeholder:text-muted/60 transition">
+            <button type="button" data-pw-toggle="loginPassword" aria-label="Tampilkan password"
+              class="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-md text-muted hover:text-lime transition text-sm font-mono">👁</button>
+          </div>
+        </div>
+        <div id="loginError" class="hidden rounded-xl border border-red-500/50 bg-red-500/5 p-3 text-xs font-mono text-red-400 leading-relaxed"></div>
+        <button id="loginBtn" type="submit" class="btn-lime w-full font-bold rounded-lg py-3.5 text-sm">MASUK →</button>
+      </form>
+
+      <!-- ===== Mode Daftar ===== -->
+      <form id="registerForm" class="hidden space-y-3" novalidate>
+        <div>
+          <label class="text-xs font-mono text-muted">NAMA PANGGILAN</label>
+          <input id="regName" type="text" autocomplete="nickname" placeholder="Misal: Raka"
+            class="w-full bg-base border border-line rounded-lg px-4 py-3 text-sm font-mono mt-1 placeholder:text-muted/60 transition">
+        </div>
+        <div>
+          <label class="text-xs font-mono text-muted">EMAIL</label>
+          <input id="regEmail" type="email" autocomplete="email" placeholder="nama@email.com"
+            class="w-full bg-base border border-line rounded-lg px-4 py-3 text-sm font-mono mt-1 placeholder:text-muted/60 transition">
+        </div>
+        <div>
+          <label class="text-xs font-mono text-muted">PASSWORD</label>
+          <div class="relative mt-1">
+            <input id="regPassword" type="password" autocomplete="new-password" placeholder="Minimal 8 karakter"
+              class="w-full bg-base border border-line rounded-lg px-4 pr-12 py-3 text-sm font-mono placeholder:text-muted/60 transition">
+            <button type="button" data-pw-toggle="regPassword" aria-label="Tampilkan password"
+              class="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-md text-muted hover:text-lime transition text-sm font-mono">👁</button>
+          </div>
+        </div>
+
+        <!-- Password Strength Meter (4 segmen) -->
+        <div class="space-y-2">
+          <div class="grid grid-cols-4 gap-1.5">
+            <div class="pw-meter-seg" id="pwSeg1"></div>
+            <div class="pw-meter-seg" id="pwSeg2"></div>
+            <div class="pw-meter-seg" id="pwSeg3"></div>
+            <div class="pw-meter-seg" id="pwSeg4"></div>
+          </div>
+          <div class="space-y-1 text-[11px] font-mono">
+            <p id="ruleLen" class="text-muted">○ Minimal 8 karakter</p>
+            <p id="ruleUpper" class="text-muted">○ Mengandung huruf besar (A-Z)</p>
+            <p id="ruleLower" class="text-muted">○ Mengandung huruf kecil (a-z)</p>
+            <p id="ruleDigit" class="text-muted">○ Mengandung angka (0-9)</p>
+          </div>
+        </div>
+
+        <div id="regError" class="hidden rounded-xl border border-red-500/50 bg-red-500/5 p-3 text-xs font-mono text-red-400 leading-relaxed"></div>
+        <button id="regBtn" type="submit" disabled class="btn-lime w-full font-bold rounded-lg py-3.5 text-sm">DAFTAR →</button>
+      </form>
+
+      <!-- Pemisah Google -->
+      <div class="flex items-center gap-3">
+        <div class="glow-line flex-1"></div>
+        <span class="text-[10px] font-mono text-muted">ATAU</span>
+        <div class="glow-line flex-1"></div>
+      </div>
+
+      <button id="googleBtn" class="btn-google w-full flex items-center justify-center gap-3 border border-line hover:border-lime/50 rounded-lg py-3 text-sm font-bold transition">
+        <svg class="w-5 h-5" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.32 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+        Masuk dengan Google
+      </button>
+
+      <div class="glow-line"></div>
+
+      <!-- Toggle tema + kembali ke toko -->
+      <div class="flex items-center justify-between gap-2">
+        <a href="index.html" class="text-xs font-mono font-bold text-lime border border-lime/40 bg-lime/10 hover:bg-lime/20 rounded-lg px-3 py-2 transition">← Kembali ke Toko</a>
+        <button id="themeToggle" title="Ganti tema" class="text-xs font-mono font-bold text-lime border border-lime/40 bg-lime/10 hover:bg-lime/20 rounded-lg px-3 py-2 transition">🌙 DARK</button>
+      </div>
+    </section>
+
+    <p class="text-center text-[10px] text-muted font-mono mt-4">© 2026 JAYYS STOREE</p>
+  </div>
+</main>
+
+<script>
+/* ================= EDIT CONFIG DI SINI ================= */
+const SUPABASE_URL = 'https://chbuwxcoeidbwauraein.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_S-NNVD_rMoxjB5oScU5YpQ_DPRICy7Y';
+const DEVELOPER_EMAILS = ['rakaanjiang430@gmail.com'];
+/* ======================================================= */
+
+const $ = id => document.getElementById(id);
+
+let supabaseClient = null;
+try {
+  if (window.supabase && window.supabase.createClient) {
+    supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  }
+} catch(e) { console.warn('Supabase init gagal:', e); }
+
+const isDeveloper = email => DEVELOPER_EMAILS.includes(String(email || '').toLowerCase());
+const redirectFor = email => {
+  window.location.replace(isDeveloper(email) ? 'developer.html' : 'index.html');
+};
+
+/* ---------- Tema (sinkron index.html, key jayys_theme) ---------- */
+(function initTheme() {
+  const KEY = 'jayys_theme';
+  const root = document.documentElement;
+  const btn = $('themeToggle');
+  const apply = t => {
+    if (t === 'neo-brutalism') root.setAttribute('data-theme', 'neo-brutalism');
+    else root.removeAttribute('data-theme');
+    if (btn) btn.textContent = t === 'neo-brutalism' ? '⚡ BRUTAL' : '🌙 DARK';
+  };
+  apply(localStorage.getItem(KEY) || '');
+  if (btn) btn.addEventListener('click', () => {
+    const next = root.getAttribute('data-theme') === 'neo-brutalism' ? '' : 'neo-brutalism';
+    localStorage.setItem(KEY, next);
+    apply(next);
+  });
+})();
+
+/* ---------- Toast kecil (opsional, gaya index.html) ---------- */
+function showToast(message, type = 'warning') {
+  const border = type === 'success' ? 'border-[#A3E635]' : (type === 'error' ? 'border-red-500' : 'border-yellow-500');
+  let host = document.getElementById('toastHost');
+  if (!host) {
+    host = document.createElement('div');
+    host.id = 'toastHost';
+    host.className = 'fixed top-4 right-4 z-[100] flex flex-col gap-2 w-[calc(100%-2rem)] max-w-sm';
+    document.body.appendChild(host);
+  }
+  const toast = document.createElement('div');
+  toast.className = 'toast-item ' + border + ' bg-zinc-900/95 backdrop-blur border text-white text-sm rounded-xl p-4 flex items-start gap-3 shadow-2xl';
+  toast.innerHTML = '<p class="flex-1 leading-snug"></p><button class="text-zinc-400 hover:text-white text-lg leading-none px-1">&times;</button>';
+  toast.querySelector('p').textContent = message;
+  toast.querySelector('button').addEventListener('click', () => toast.remove());
+  host.appendChild(toast);
+  setTimeout(() => toast.remove(), 4000);
+}
+
+/* ---------- 3D Tilt smooth (rAF + lerp) ---------- */
+(function initTilt() {
+  const scene = document.querySelector('.tilt-scene');
+  const card = $('loginCard');
+  const MAX_DEG = 8;
+  let targetRX = 0, targetRY = 0, curRX = 0, curRY = 0;
+  let locked = false;
+
+  function pointToTilt(clientX, clientY) {
+    const r = scene.getBoundingClientRect();
+    const px = (clientX - r.left) / r.width;   // 0..1
+    const py = (clientY - r.top) / r.height;   // 0..1
+    targetRY = (px - 0.5) * 2 * MAX_DEG;       // kiri/kanan → rotateY
+    targetRX = -(py - 0.5) * 2 * MAX_DEG;      // atas/bawah → rotateX
+  }
+
+  scene.addEventListener('mousemove', e => { if (!locked) pointToTilt(e.clientX, e.clientY); });
+  scene.addEventListener('mouseleave', () => { targetRX = 0; targetRY = 0; });
+  scene.addEventListener('touchmove', e => {
+    if (locked) return;
+    const t = e.touches[0];
+    if (t) pointToTilt(t.clientX, t.clientY);
+  }, { passive: true });
+  scene.addEventListener('touchend', () => { targetRX = 0; targetRY = 0; });
+
+  // Saat fokus mengetik: kembalikan kartu ke datar (0deg) secara halus
+  card.addEventListener('focusin', () => { locked = true; targetRX = 0; targetRY = 0; });
+  card.addEventListener('focusout', () => { locked = false; });
+
+  const lerp = (a, b) => a + (b - a) * 0.12;
+  (function frame() {
+    curRX = lerp(curRX, targetRX);
+    curRY = lerp(curRY, targetRY);
+    card.style.transform = 'perspective(1000px) rotateX(' + curRX.toFixed(2) + 'deg) rotateY(' + curRY.toFixed(2) + 'deg)';
+    requestAnimationFrame(frame);
+  })();
+})();
+
+/* ---------- Shake helper ---------- */
+function shakeCard() {
+  const card = $('loginCard');
+  card.classList.remove('shake');
+  void card.offsetWidth; // restart animasi
+  card.classList.add('shake');
+}
+
+/* ---------- Kotak pesan ---------- */
+function showMsg(kind, text) {
+  const el = kind === 'login' ? $('loginError') : kind === 'register' ? $('regError') : $('authMsg');
+  const box = kind === 'toast' ? $('authMsg') : el;
+  box.className = 'rounded-xl border border-red-500/50 bg-red-500/5 p-3 text-xs font-mono text-red-400 leading-relaxed';
+  box.textContent = text;
+}
+function hideBoxes() {
+  ['loginError', 'regError', 'authMsg'].forEach(id => $(id).classList.add('hidden'));
+}
+function showSuccessBox(text) {
+  const box = $('authMsg');
+  box.className = 'rounded-xl border border-green-500/40 bg-green-500/5 p-3 text-xs font-mono text-green-400 leading-relaxed';
+  box.textContent = text;
+}
+
+/* ---------- Tab Login / Daftar ---------- */
+function setTab(mode) {
+  hideBoxes();
+  const isLogin = mode === 'login';
+  $('tabLogin').classList.toggle('active', isLogin);
+  $('tabRegister').classList.toggle('active', !isLogin);
+  $('tabLogin').classList.toggle('text-muted', !isLogin);
+  $('tabRegister').classList.toggle('text-muted', isLogin);
+  $('loginForm').classList.toggle('hidden', !isLogin);
+  $('registerForm').classList.toggle('hidden', isLogin);
+}
+$('tabLogin').addEventListener('click', () => setTab('login'));
+$('tabRegister').addEventListener('click', () => setTab('register'));
+
+/* ---------- Show / hide password ---------- */
+document.querySelectorAll('[data-pw-toggle]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const input = $(btn.getAttribute('data-pw-toggle'));
+    const show = input.type === 'password';
+    input.type = show ? 'text' : 'password';
+    btn.textContent = show ? '🙈' : '👁';
+  });
+});
+
+/* ---------- Validasi password real-time ---------- */
+const RULES = {
+  len:   v => v.length >= 8,
+  upper: v => /[A-Z]/.test(v),
+  lower: v => /[a-z]/.test(v),
+  digit: v => /[0-9]/.test(v),
+};
+function pwOk() {
+  const v = $('regPassword').value;
+  return RULES.len(v) && RULES.upper(v) && RULES.lower(v) && RULES.digit(v);
+}
+function renderPwState() {
+  const v = $('regPassword').value;
+  const passed = [RULES.len(v), RULES.upper(v), RULES.lower(v), RULES.digit(v)];
+  const segs = [$('pwSeg1'), $('pwSeg2'), $('pwSeg3'), $('pwSeg4')];
+  const score = passed.filter(Boolean).length;
+  // Warna segmen mengikuti level kekuatan saat ini
+  const levelClass = score === 0 ? '' : 'on-' + Math.max(score, 1);
+  segs.forEach((seg, i) => {
+    seg.className = 'pw-meter-seg' + (i < score ? ' ' + levelClass : '');
+  });
+  const ruleEls = { len: $('ruleLen'), upper: $('ruleUpper'), lower: $('ruleLower'), digit: $('ruleDigit') };
+  Object.entries(ruleEls).forEach(([k, el]) => {
+    if (RULES[k](v)) {
+      el.className = 'text-green-400';
+      el.textContent = '✓ ' + el.textContent.slice(2);
+    } else {
+      el.className = 'text-muted';
+      el.textContent = '○ ' + el.textContent.slice(2);
+    }
+  });
+  $('regBtn').disabled = !pwOk();
+}
+$('regPassword').addEventListener('input', renderPwState);
+
+/* ---------- Login email/password ---------- */
+$('loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  hideBoxes();
+  const email = $('loginEmail').value.trim();
+  const password = $('loginPassword').value;
+  if (!email || !password) {
+    $('loginError').textContent = 'Email dan password wajib diisi.';
+    $('loginError').classList.remove('hidden');
+    shakeCard();
+    return;
+  }
+  if (!supabaseClient) {
+    $('loginError').textContent = 'Supabase tidak terhubung. Periksa koneksi lalu coba lagi.';
+    $('loginError').classList.remove('hidden');
+    shakeCard();
+    return;
+  }
+  const btn = $('loginBtn');
+  btn.disabled = true;
+  btn.textContent = 'MEMPROSES...';
+  try {
+    const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+    if (error) throw error;
+    redirectFor(data.user && data.user.email);
+  } catch(err) {
+    console.error(err);
+    const msg = /invalid login credentials/i.test(err.message || '')
+      ? 'Email atau password salah. Periksa kembali datamu.'
+      : /email not confirmed/i.test(err.message || '')
+        ? 'Email belum dikonfirmasi. Cek inbox email kamu dulu.'
+        : 'Login gagal: ' + (err.message || err);
+    $('loginError').textContent = msg;
+    $('loginError').classList.remove('hidden');
+    shakeCard();
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'MASUK →';
+  }
+});
+
+/* ---------- Register email/password ---------- */
+$('registerForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  hideBoxes();
+  const name = $('regName').value.trim();
+  const email = $('regEmail').value.trim();
+  const password = $('regPassword').value;
+  if (!name || !email) {
+    $('regError').textContent = 'Nama panggilan dan email wajib diisi.';
+    $('regError').classList.remove('hidden');
+    shakeCard();
+    return;
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    $('regError').textContent = 'Format email tidak valid.';
+    $('regError').classList.remove('hidden');
+    shakeCard();
+    return;
+  }
+  if (!pwOk()) {
+    $('regError').textContent = 'Password belum memenuhi semua syarat.';
+    $('regError').classList.remove('hidden');
+    shakeCard();
+    return;
+  }
+  if (!supabaseClient) {
+    $('regError').textContent = 'Supabase tidak terhubung. Periksa koneksi lalu coba lagi.';
+    $('regError').classList.remove('hidden');
+    shakeCard();
+    return;
+  }
+  const btn = $('regBtn');
+  btn.disabled = true;
+  btn.textContent = 'MENDAFTAR...';
+  try {
+    const { data, error } = await supabaseClient.auth.signUp({
+      email,
+      password,
+      options: { data: { full_name: name } },
+    });
+    if (error) throw error;
+    const needsConfirm = !data.session; // konfirmasi email aktif di Supabase
+    if (needsConfirm) {
+      showSuccessBox('✓ Pendaftaran berhasil! Cek inbox email ' + email + ' untuk konfirmasi akun sebelum masuk.');
+      showToast('Cek email kamu untuk konfirmasi pendaftaran.', 'success');
+    } else if (data.user) {
+      redirectFor(data.user.email);
+    }
+  } catch(err) {
+    console.error(err);
+    const msg = /already registered/i.test(err.message || '')
+      ? 'Email sudah terdaftar. Coba masuk langsung.'
+      : 'Pendaftaran gagal: ' + (err.message || err);
+    $('regError').textContent = msg;
+    $('regError').classList.remove('hidden');
+    shakeCard();
+  } finally {
+    btn.disabled = !pwOk();
+    btn.textContent = 'DAFTAR →';
+  }
+});
+
+/* ---------- Google OAuth ---------- */
+$('googleBtn').addEventListener('click', async () => {
+  hideBoxes();
+  if (!supabaseClient) {
+    $('loginError').textContent = 'Supabase tidak terhubung. Periksa koneksi lalu coba lagi.';
+    $('loginError').classList.remove('hidden');
+    shakeCard();
+    return;
+  }
+  try {
+    const { error } = await supabaseClient.auth.signInWithOAuth({
+      provider: 'google',
+      options: { redirectTo: window.location.origin + '/login.html' },
+    });
+    if (error) throw error;
+  } catch(err) {
+    console.error(err);
+    $('loginError').textContent = 'Login Google gagal: ' + (err.message || err);
+    $('loginError').classList.remove('hidden');
+    shakeCard();
+  }
+});
+
+/* ---------- Auto-redirect bila sudah login ---------- */
+(async function initSession() {
+  if (!supabaseClient) return;
+  try {
+    const { data, error } = await supabaseClient.auth.getSession();
+    if (error) throw error;
+    const user = data && data.session && data.session.user;
+    if (user && user.email) redirectFor(user.email);
+  } catch(e) {
+    console.warn('Cek sesi gagal:', e);
+  }
+})();
+</script>
+</body>
+</html>

@@ -109,9 +109,12 @@ tailwind.config = {
     <div class="flex items-center gap-3">
       <button id="themeToggle" title="Ganti tema" class="text-xs font-mono font-bold text-lime border border-lime/40 bg-lime/10 hover:bg-lime/20 rounded-lg px-3 py-2 transition">🌙 DARK</button>
       <button id="cekInvoiceNav" class="text-xs font-mono font-bold text-lime border border-lime/40 bg-lime/10 hover:bg-lime/20 rounded-lg px-3 py-2 transition">🧾 CEK INVOICE</button>
-      <div class="hidden sm:flex items-center gap-2 text-xs font-mono text-muted">
-        <span class="w-2 h-2 rounded-full bg-lime status-dot"></span> SERVER ONLINE
+      <div id="visitsBadge" class="hidden sm:flex items-center gap-2 text-xs font-mono text-muted whitespace-nowrap">
+        <span class="w-2 h-2 rounded-full bg-lime status-dot"></span> 👁 <span id="visitsCount">…</span> KUNJUNGAN
       </div>
+      <a id="authGuest" href="login.html" class="hidden text-xs font-mono font-bold text-lime border border-lime/40 bg-lime/10 hover:bg-lime/20 rounded-lg px-3 py-2 transition whitespace-nowrap">MASUK / DAFTAR</a>
+      <button id="authUser" title="Dashboard akun kamu" class="hidden text-xs font-mono font-bold text-lime border border-lime/40 bg-lime/10 hover:bg-lime/20 rounded-lg px-3 py-2 transition max-w-[150px] truncate"></button>
+      <a id="authDev" href="developer.html" class="hidden text-xs font-mono font-bold text-lime border border-lime/40 bg-lime/10 hover:bg-lime/20 rounded-lg px-3 py-2 transition whitespace-nowrap">⚡ DEVELOPER</a>
     </div>
   </div>
 </header>
@@ -181,6 +184,7 @@ tailwind.config = {
     <input id="emailInput" type="email" placeholder="nama@email.com" autocomplete="email"
       class="w-full bg-base border border-line rounded-lg px-4 py-3 text-sm font-mono placeholder:text-muted/60 transition">
     <p id="emailHint" class="text-[11px] text-muted font-mono mt-2">Kosongkan jika tidak ingin menerima invoice via email.</p>
+    <p id="emailLockedHint" class="hidden text-[11px] text-lime/80 font-mono mt-1">🔒 Terkunci sesuai email akun login</p>
   </section>
 
   <!-- STEP 4 -->
@@ -206,12 +210,11 @@ tailwind.config = {
   <footer class="pt-4 pb-28 sm:pb-24 text-center text-xs text-muted space-y-2">
     <div class="glow-line mb-4"></div>
     <p>© 2026 Jayys Storee — Top-Up Robux tercepat se-Rumput Tetangga.</p>
-    <button id="adminBtn" class="font-mono text-muted/60 hover:text-lime transition text-[11px]">Admin</button>
   </footer>
 </main>
 
 <!-- FAB WhatsApp Bantuan -->
-<a id="waFab" href="https://wa.me/6283841649606?text=Halo%20Admin%20Jayys%20Storee%2C%20saya%20butuh%20bantuan%20terkait%20top-up%20Robux." target="_blank" rel="noopener noreferrer"
+<a id="waFab" href="https://wa.me/6283841649606?text=Halo%20Developer%20Jayys%20Storee%2C%20saya%20butuh%20bantuan%20terkait%20top-up%20Robux." target="_blank" rel="noopener noreferrer"
   class="fixed bottom-5 right-4 sm:right-6 z-30 flex items-center gap-2 rounded-full bg-[#25D366] hover:brightness-110 active:scale-95 transition text-black font-bold text-sm px-4 py-3 shadow-[0_8px_24px_-6px_rgba(37,211,102,.6)] border border-lime/40">
   <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
   <span>Butuh Bantuan?</span>
@@ -230,7 +233,7 @@ tailwind.config = {
     </div>
     <label class="flex items-start gap-3 rounded-xl border border-lime/30 bg-lime/5 p-4 cursor-pointer hover:bg-lime/10 transition">
       <input id="emailOrtuCheck" type="checkbox" class="mt-0.5 w-4 h-4 accent-[#A3E635]">
-      <span class="text-xs leading-relaxed"><b class="text-lime">Tambah Jasa Email Orang Tua (+Rp 3.000)</b> — Lebih simpel & terima beres dibantu admin</span>
+      <span class="text-xs leading-relaxed"><b class="text-lime">Tambah Jasa Email Orang Tua (+Rp 3.000)</b> — Lebih simpel & terima beres dibantu developer</span>
     </label>
     <div class="rounded-xl border border-line bg-base p-3 flex items-center justify-between font-mono text-sm">
       <span class="text-muted">TOTAL</span>
@@ -328,46 +331,28 @@ tailwind.config = {
   </div>
 </div>
 
-<!-- Admin Modal -->
-<div id="adminModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-  <div class="w-full max-w-sm rounded-2xl border border-line bg-card p-5 space-y-4">
+<!-- Admin Modal — DIHAPUS, digantikan developer.html -->
+
+<!-- User Dashboard Modal -->
+<div id="userModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+  <div class="w-full max-w-sm rounded-2xl border border-line bg-card p-5 space-y-4 max-h-[90vh] overflow-y-auto">
     <div class="flex items-center justify-between">
-      <h3 class="font-bold text-lg">Admin Dashboard</h3>
-      <button id="closeAdmin" class="text-muted hover:text-white text-xl leading-none">×</button>
+      <h3 class="font-bold text-lg">Dashboard Akun</h3>
+      <button id="closeUserModal" class="text-muted hover:text-white text-xl leading-none">×</button>
     </div>
-
-    <!-- Login -->
-    <div id="adminLogin" class="space-y-3">
-      <label class="text-xs font-mono text-muted">PIN ADMIN</label>
-      <input id="adminPin" type="password" inputmode="numeric" placeholder="••••"
-        class="w-full bg-base border border-line rounded-lg px-4 py-3 font-mono text-sm tracking-[.5em] text-center">
-      <button id="adminLoginBtn" class="btn-lime w-full font-bold rounded-lg py-3 text-sm">MASUK</button>
+    <div class="rounded-xl border border-line bg-base p-4 font-mono text-xs space-y-1.5">
+      <div class="flex justify-between"><span class="text-muted">Nama</span><span id="umName" class="text-white truncate ml-2"></span></div>
+      <div class="flex justify-between"><span class="text-muted">Email</span><span id="umEmail" class="text-lime truncate ml-2"></span></div>
     </div>
-
-    <!-- Panel -->
-    <div id="adminPanel" class="hidden space-y-4">
-      <div>
-        <label class="text-xs font-mono text-muted">HARGA PER 100 ROBUX (Rp)</label>
-        <input id="adminRate" type="number" min="1"
-          class="w-full bg-base border border-line rounded-lg px-4 py-3 font-mono text-sm mt-1">
+    <button id="umLogoutBtn" class="w-full border border-red-500/40 hover:bg-red-500/10 text-red-400 font-bold rounded-lg py-2.5 text-xs font-mono transition">Logout</button>
+    <div class="glow-line"></div>
+    <div>
+      <div class="flex items-center justify-between mb-2">
+        <p class="text-xs font-mono text-muted">RIWAYAT PESANAN SAYA</p>
+        <button id="umRefresh" class="text-xs font-mono text-lime hover:underline">↻ Refresh</button>
       </div>
-      <div>
-        <label class="text-xs font-mono text-muted">NOMOR (62...)</label>
-        <input id="adminWa" type="text"
-          class="w-full bg-base border border-line rounded-lg px-4 py-3 font-mono text-sm mt-1">
-      </div>
-      <button id="adminSave" class="btn-lime w-full font-bold rounded-lg py-3 text-sm">SIMPAN</button>
-      <button id="adminReset" class="w-full border border-line hover:border-red-500/60 hover:text-red-400 transition rounded-lg py-2.5 text-xs font-mono text-muted">RESET KE DEFAULT</button>
-
-      <div class="glow-line"></div>
-      <div>
-        <div class="flex items-center justify-between mb-2">
-          <label class="text-xs font-mono text-muted">PESANAN TERBARU (20)</label>
-          <button id="adminRefreshOrders" class="text-xs font-mono text-lime hover:underline">↻ Refresh</button>
-        </div>
-        <div id="adminOrders" class="space-y-2 max-h-64 overflow-y-auto">
-          <p class="text-xs text-muted font-mono">Memuat...</p>
-        </div>
+      <div id="umOrders" class="space-y-2 max-h-72 overflow-y-auto">
+        <p class="text-xs text-muted font-mono">Memuat...</p>
       </div>
     </div>
   </div>
@@ -379,16 +364,16 @@ const SUPABASE_URL = 'https://chbuwxcoeidbwauraein.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_S-NNVD_rMoxjB5oScU5YpQ_DPRICy7Y';
 
 const CONFIG = {
-  WA_NUMBER: '6283841649606',       // Nomor admin (format 62xxx) — fallback lokal
+  WA_NUMBER: '6283841649606',       // Nomor developer (format 62xxx) — fallback lokal
   PRICE_PER_100: 15500,              // Harga dasar per 100 Robux — fallback lokal
-  ADMIN_PIN: '1234',                 // PIN dashboard admin — fallback lokal
   DRIVE_SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbygv2FWIAxrjrS6x1N-cF-V6XpywHpTKMWR8xdgXIhOEgE0Q5qjdyWklhnEhQWECSxi/exec', // Google Apps Script upload bukti transfer
 };
-const ORDER_STATUSES = ['Perlu Dicek', 'Diproses', 'Selesai', 'Ditolak'];
+const DEVELOPER_EMAILS = ['rakaanjiang430@gmail.com'];
 const STATUS_BADGE = {
   'Perlu Dicek': 'border-yellow-500/50 bg-yellow-500/10 text-yellow-400',
   'Diproses':    'border-blue-500/50 bg-blue-500/10 text-blue-400',
   'Selesai':     'border-green-500/50 bg-green-500/10 text-green-400',
+  'Dibatalkan': 'border-red-500/50 bg-red-500/10 text-red-400',
   'Ditolak':     'border-red-500/50 bg-red-500/10 text-red-400',
 };
 /* ======================================================= */
@@ -399,6 +384,8 @@ try {
     supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
   }
 } catch(e) { console.warn('Supabase init gagal, pakai config lokal:', e); }
+
+let currentUser = null; // diisi oleh initAuth()
 
 const LS_KEY = 'jayys_storee_cfg';
 let state = { username: null, robux: null };
@@ -461,7 +448,6 @@ async function syncFromSupabase() {
     if (error || !data) throw error || new Error('Data tidak ditemukan');
     if (data.price_per_100) CFG.PRICE_PER_100 = Number(data.price_per_100);
     if (data.wa_number) CFG.WA_NUMBER = String(data.wa_number);
-    if (data.admin_pin) CFG.ADMIN_PIN = String(data.admin_pin);
     saveCfg(CFG);
     renderPackages();
     if (state.robux) updateOrder(state.robux);
@@ -724,6 +710,7 @@ $('waBtn').addEventListener('click', async () => {
     total_price: total,
     email: buyerEmail,
     status: 'Perlu Dicek',
+    user_id: currentUser ? currentUser.id : null,
   }]).select().single();
   if (orderError) {
     showToast('Gagal menyimpan pesanan ke database: ' + orderError.message, 'error');
@@ -840,92 +827,151 @@ $('copyNominal').addEventListener('click', async () => {
   setTimeout(() => b.textContent = 'COPY NOMINAL', 1500);
 });
 
-/* ---------- Admin ---------- */
-$('adminBtn').addEventListener('click', () => {
-  $('adminLogin').classList.remove('hidden');
-  $('adminPanel').classList.add('hidden');
-  $('adminPin').value = '';
-  $('adminModal').classList.remove('hidden');
-  $('adminModal').classList.add('flex');
-});
-$('closeAdmin').addEventListener('click', () => closeModal('adminModal'));
-$('adminModal').addEventListener('click', e => { if (e.target === $('adminModal')) closeModal('adminModal'); });
+/* ---------- Auth UI: Guest / User / Developer ---------- */
+const isDeveloper = email => DEVELOPER_EMAILS.includes(String(email || '').toLowerCase());
 
-$('adminLoginBtn').addEventListener('click', async () => {
-  const btn = $('adminLoginBtn');
-  btn.disabled = true;
-  btn.textContent = 'Memeriksa...';
-  // Pastikan PIN terbaru sudah diambil dari Supabase
-  await syncFromSupabase();
-  if ($('adminPin').value === CFG.ADMIN_PIN) {
-    $('adminLogin').classList.add('hidden');
-    $('adminPanel').classList.remove('hidden');
-    $('adminRate').value = CFG.PRICE_PER_100;
-    $('adminWa').value = CFG.WA_NUMBER;
-    loadAdminOrders();
-  } else showToast('PIN salah!', 'error');
-  btn.disabled = false;
-  btn.textContent = 'MASUK';
-});
+function applyAuthUI(user) {
+  currentUser = user;
+  const guest = $('authGuest'), userBtn = $('authUser'), devBtn = $('authDev');
+  guest.classList.add('hidden');
+  userBtn.classList.add('hidden');
+  devBtn.classList.add('hidden');
+  if (!user) {
+    guest.classList.remove('hidden');
+  } else if (isDeveloper(user.email)) {
+    devBtn.classList.remove('hidden');
+  } else {
+    const meta = user.user_metadata || {};
+    userBtn.textContent = '👤 ' + (meta.full_name || meta.name || (user.email || '').split('@')[0]);
+    userBtn.classList.remove('hidden');
+  }
+  /* Email invoice terkunci mengikuti email akun login */
+  const inp = $('emailInput');
+  const lock = !!user;
+  inp.readOnly = lock;
+  if (lock) {
+    inp.value = user.email;
+    inp.classList.add('opacity-70', 'cursor-not-allowed');
+    $('emailLockedHint').classList.remove('hidden');
+    $('emailHint').classList.add('hidden');
+    $('sumEmail').textContent = user.email;
+    $('sumEmailRow').classList.remove('hidden');
+    $('sumEmailRow').classList.add('flex');
+  } else {
+    inp.classList.remove('opacity-70', 'cursor-not-allowed');
+    $('emailLockedHint').classList.add('hidden');
+    $('emailHint').classList.remove('hidden');
+  }
+}
 
-$('adminSave').addEventListener('click', async () => {
-  const rate = parseInt($('adminRate').value);
-  const wa = $('adminWa').value.replace(/[^0-9]/g, '');
-  if (!rate || rate < 1) return showToast('Harga tidak valid.', 'error');
-  if (!wa || wa.length < 8) return showToast('Nomor WA tidak valid.', 'error');
-  const btn = $('adminSave');
-  btn.disabled = true;
-  btn.textContent = 'MENYIMPAN...';
+(async function initAuth() {
+  if (!supabaseClient) { applyAuthUI(null); return; }
   try {
-    if (supabaseClient) {
-      await saveToSupabase({ price_per_100: rate, wa_number: wa });
-    } else {
-      throw new Error('Supabase tidak terhubung');
-    }
-    CFG = { ...CFG, PRICE_PER_100: rate, WA_NUMBER: wa };
-    saveCfg(CFG);
-    renderPackages();
-    if (state.robux) updateOrder(state.robux);
-    showToast('Tersimpan ke Supabase! Harga & nomor WA sudah diperbarui.', 'success');
-    closeModal('adminModal');
+    const { data, error } = await supabaseClient.auth.getSession();
+    if (error) throw error;
+    applyAuthUI(data && data.session ? data.session.user : null);
   } catch(e) {
-    console.warn(e);
-    showToast('Gagal menyimpan ke Supabase: ' + (e.message || e) + '\nPerubahan disimpan lokal sebagai fallback.');
-    CFG = { ...CFG, PRICE_PER_100: rate, WA_NUMBER: wa };
-    saveCfg(CFG);
-    renderPackages();
-    if (state.robux) updateOrder(state.robux);
+    console.warn('Cek sesi gagal:', e);
+    applyAuthUI(null);
+  }
+  supabaseClient.auth.onAuthStateChange((event, session) => {
+    applyAuthUI(session ? session.user : null);
+  });
+})();
+
+/* ---------- Total kunjungan web real-time (site_stats) ---------- */
+(async function initVisits() {
+  const el = $('visitsCount');
+  const fmt = n => Number(n || 0).toLocaleString('id-ID');
+  if (!supabaseClient) { el.textContent = '—'; return; }
+  try {
+    let counted = false;
+    try { counted = sessionStorage.getItem('jayys_visit_counted') === '1'; } catch(e) {}
+    if (!counted) {
+      const { data, error } = await supabaseClient.rpc('increment_visits');
+      try { sessionStorage.setItem('jayys_visit_counted', '1'); } catch(e) {}
+      if (!error && data !== undefined && data !== null) { el.textContent = fmt(data); return; }
+    }
+    const { data: row, error: selErr } = await supabaseClient.from('site_stats')
+      .select('total_visits').eq('id', 1).maybeSingle();
+    if (selErr) throw selErr;
+    el.textContent = row ? fmt(row.total_visits) : '—';
+  } catch(e) {
+    console.warn('Gagal memuat kunjungan:', e);
+    el.textContent = '—';
+  }
+})();
+
+/* ---------- Modal Dashboard User ---------- */
+function openUserModal() {
+  if (!currentUser) return;
+  const meta = currentUser.user_metadata || {};
+  $('umName').textContent = meta.full_name || meta.name || (currentUser.email || '').split('@')[0];
+  $('umEmail').textContent = currentUser.email || '—';
+  openModal('userModal');
+  loadUserOrders();
+}
+$('authUser').addEventListener('click', openUserModal);
+$('closeUserModal').addEventListener('click', () => closeModal('userModal'));
+$('userModal').addEventListener('click', e => { if (e.target === $('userModal')) closeModal('userModal'); });
+$('umRefresh').addEventListener('click', loadUserOrders);
+
+$('umLogoutBtn').addEventListener('click', async () => {
+  const btn = $('umLogoutBtn');
+  btn.disabled = true;
+  btn.textContent = 'LOGOUT...';
+  try {
+    if (supabaseClient) await supabaseClient.auth.signOut();
+    closeModal('userModal');
+    showToast('Kamu sudah logout.', 'success');
+  } catch(e) {
+    console.error(e);
+    showToast('Logout gagal: ' + (e.message || e), 'error');
   } finally {
     btn.disabled = false;
-    btn.textContent = 'SIMPAN';
+    btn.textContent = 'Logout';
   }
 });
 
-$('adminReset').addEventListener('click', async () => {
-  const DEFAULT_RATE = CONFIG.PRICE_PER_100;
-  const DEFAULT_WA = CONFIG.WA_NUMBER;
-  const btn = $('adminReset');
-  btn.disabled = true;
-  btn.textContent = 'MENG-RESET...';
-  try {
-    if (supabaseClient) {
-      await saveToSupabase({ price_per_100: DEFAULT_RATE, wa_number: DEFAULT_WA });
-    }
-    localStorage.removeItem(LS_KEY);
-    CFG = { ...CONFIG };
-    renderPackages();
-    if (state.robux) updateOrder(state.robux);
-    $('adminRate').value = CFG.PRICE_PER_100;
-    $('adminWa').value = CFG.WA_NUMBER;
-    showToast('Berhasil di-reset ke default' + (supabaseClient ? ' (database Supabase diperbarui).' : ' (lokal).'), 'success');
-  } catch(e) {
-    console.warn(e);
-    showToast('Gagal reset di Supabase: ' + (e.message || e));
-  } finally {
-    btn.disabled = false;
-    btn.textContent = 'RESET KE DEFAULT';
+/* ---------- Riwayat pesanan user login ---------- */
+function renderUserOrders(orders) {
+  const box = $('umOrders');
+  if (!orders.length) {
+    box.innerHTML = '<p class="text-xs text-muted font-mono">Belum ada pesanan.</p>';
+    return;
   }
-});
+  box.innerHTML = orders.map(o => `
+    <div class="rounded-lg border border-line bg-base p-3 text-xs space-y-1.5">
+      <div class="flex items-center justify-between gap-2">
+        <span class="font-mono font-bold text-lime">${o.invoice_code}</span>
+        <span class="font-mono text-[10px] border rounded-full px-2 py-0.5 ${STATUS_BADGE[o.status] || 'border-line bg-base text-muted'}">${o.status || '—'}</span>
+      </div>
+      <p class="text-muted font-mono">@${o.roblox_username} • ${Number(o.robux_amount).toLocaleString('id-ID')} R$ • ${rp(o.total_price)}</p>
+    </div>`).join('');
+}
+
+async function loadUserOrders() {
+  const box = $('umOrders');
+  if (!currentUser) return;
+  if (!supabaseClient) {
+    box.innerHTML = '<p class="text-xs text-muted font-mono">Supabase tidak terhubung.</p>';
+    return;
+  }
+  box.innerHTML = '<p class="text-xs text-muted font-mono">Memuat...</p>';
+  try {
+    const { data, error } = await supabaseClient.from('orders')
+      .select('invoice_code,roblox_username,robux_amount,total_price,status,created_at')
+      .eq('user_id', currentUser.id)
+      .order('created_at', { ascending: false });
+    if (error) throw error;
+    renderUserOrders(data || []);
+  } catch(e) {
+    console.error(e);
+    box.innerHTML = '<p class="text-xs text-red-400 font-mono">Gagal memuat pesanan: ' + (e.message || e) + '</p>';
+  }
+}
+
+
 
 /* ---------- Cek Invoice ---------- */
 $('cekInvoiceNav').addEventListener('click', () => {
@@ -985,58 +1031,7 @@ $('invoiceCheckBtn').addEventListener('click', async () => {
 });
 $('invoiceInput').addEventListener('keydown', e => { if (e.key === 'Enter') $('invoiceCheckBtn').click(); });
 
-/* ---------- Admin: daftar pesanan ---------- */
-function renderAdminOrders(orders) {
-  if (!orders.length) {
-    $('adminOrders').innerHTML = '<p class="text-xs text-muted font-mono">Belum ada pesanan.</p>';
-    return;
-  }
-  $('adminOrders').innerHTML = orders.map(o => `
-    <div class="rounded-lg border border-line bg-base p-3 text-xs space-y-2">
-      <div class="flex items-center justify-between gap-2">
-        <span class="font-mono font-bold text-lime">${o.invoice_code}</span>
-        <a href="${o.proof_url || '#'}" target="_blank" rel="noopener"
-          class="font-mono ${o.proof_url ? 'text-blue-400 hover:underline' : 'text-muted/50 pointer-events-none'}">Lihat Bukti ↗</a>
-      </div>
-      <div class="text-muted font-mono">
-        <p>@${o.roblox_username} • ${Number(o.robux_amount).toLocaleString('id-ID')} R$ • ${rp(o.total_price)}</p>
-      </div>
-      <select onchange="updateOrderStatus('${o.invoice_code}', this.value)"
-        class="w-full bg-card border border-line rounded-md px-2 py-1.5 font-mono text-xs">
-        ${ORDER_STATUSES.map(s => `<option value="${s}" ${s === o.status ? 'selected' : ''}>${s}</option>`).join('')}
-      </select>
-    </div>`).join('');
-}
 
-async function loadAdminOrders() {
-  if (!supabaseClient) {
-    $('adminOrders').innerHTML = '<p class="text-xs text-muted font-mono">Supabase tidak terhubung.</p>';
-    return;
-  }
-  try {
-    const { data, error } = await supabaseClient.from('orders')
-      .select('*').order('created_at', { ascending: false }).limit(20);
-    if (error) throw error;
-    renderAdminOrders(data || []);
-  } catch(e) {
-    console.error(e);
-    $('adminOrders').innerHTML = '<p class="text-xs text-red-400 font-mono">Gagal memuat pesanan: ' + (e.message || e) + '</p>';
-  }
-}
-
-window.updateOrderStatus = async function(invoiceCode, newStatus) {
-  if (!supabaseClient) return showToast('Supabase tidak terhubung.', 'error');
-  const { error } = await supabaseClient.from('orders')
-    .update({ status: newStatus }).ilike('invoice_code', invoiceCode);
-  if (error) {
-    console.error(error);
-    showToast('Gagal mengubah status: ' + (error.message || error));
-  } else {
-    loadAdminOrders();
-  }
-};
-
-$('adminRefreshOrders').addEventListener('click', loadAdminOrders);
 
 /* ---------- Theme Switcher (murni visual, tanpa menyentuh alur checkout) ---------- */
 (function initTheme() {
@@ -1061,7 +1056,7 @@ syncFromSupabase();
 
 /* ---------- FAB : nomor admin dari CFG (store_settings Supabase) ---------- */
 (function initWaFab() {
-  const msg = 'Halo Admin Jayys Storee, saya butuh bantuan terkait top-up Robux.';
+  const msg = 'Halo Developer Jayys Storee, saya butuh bantuan terkait top-up Robux.';
   function setFab() {
     const num = String(CFG.WA_NUMBER || CONFIG.WA_NUMBER).replace(/[^0-9]/g, '');
     $('waFab').href = 'https://wa.me/' + num + '?text=' + encodeURIComponent(msg);
