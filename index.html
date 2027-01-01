@@ -506,7 +506,7 @@ window.showToast = showToast;
 async function syncFromSupabase() {
   if (!supabaseClient) return;
   try {
-    const { data, error } = await supabaseClient.from('store_settings').select('*').eq('id', 1).maybeSingle();
+       const { data, error } = await supabaseClient.from('store_settings').select('*').limit(1).maybeSingle();
     if (error || !data) throw error || new Error('Data tidak ditemukan');
     if (data.price_per_100) CFG.PRICE_PER_100 = Number(data.price_per_100);
     if (data.wa_number && String(data.wa_number).trim()) CFG.WA_NUMBER = String(data.wa_number).trim();

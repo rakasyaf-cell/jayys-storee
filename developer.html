@@ -425,14 +425,16 @@ async function loadStats() {
 async function loadSettings() {
   if (!supabaseClient) return;
   try {
-    const { data, error } = await supabaseClient.from('store_settings').select('*').eq('id', 1).maybeSingle();
+    const { data, error } = await supabaseClient.from('store_settings').select('*').limit(1).maybeSingle();
     if (error) throw error;
     if (data) {
+      window.currentSettingId = data.id;
       $('setRate').value = data.price_per_100 != null ? data.price_per_100 : DEFAULTS.PRICE_PER_100;
     } else {
+      window.currentSettingId = 1;
       $('setRate').value = DEFAULTS.PRICE_PER_100;
     }
-  } catch(e) {
+  } catch (e) {
     console.error(e);
     showToast('Gagal memuat pengaturan: ' + (e.message || e), 'error');
   }
@@ -446,11 +448,12 @@ $('saveSettings').addEventListener('click', async () => {
   btn.textContent = 'MENYIMPAN...';
   try {
     if (!supabaseClient) throw new Error('Supabase tidak terhubung');
+    const targetId = window.currentSettingId || 1;
     const { error } = await supabaseClient.from('store_settings')
-      .upsert({ id: 1, price_per_100: rate });
+      .upsert({ id: targetId, price_per_100: rate });
     if (error) throw error;
     showToast('Pengaturan tersimpan ke Supabase.', 'success');
-  } catch(e) {
+  } catch (e) {
     showToast('Gagal menyimpan: ' + (e.message || e), 'error');
   } finally {
     btn.disabled = false;
@@ -465,18 +468,20 @@ $('resetSettings').addEventListener('click', async () => {
   btn.textContent = 'MENG-RESET...';
   try {
     if (!supabaseClient) throw new Error('Supabase tidak terhubung');
+    const targetId = window.currentSettingId || 1;
     const { error } = await supabaseClient.from('store_settings')
-      .upsert({ id: 1, price_per_100: DEFAULTS.PRICE_PER_100 });
+      .upsert({ id: targetId, price_per_100: DEFAULTS.PRICE_PER_100 });
     if (error) throw error;
     $('setRate').value = DEFAULTS.PRICE_PER_100;
     showToast('Berhasil di-reset ke default.', 'success');
-  } catch(e) {
+  } catch (e) {
     showToast('Gagal reset: ' + (e.message || e), 'error');
   } finally {
     btn.disabled = false;
     btn.textContent = 'RESET KE DEFAULT';
   }
 });
+
 
 /* ---------- Daftar Pesanan ---------- */
 async function loadOrders() {
