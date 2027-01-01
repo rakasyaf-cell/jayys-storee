@@ -92,6 +92,19 @@ tailwind.config = {
   html[data-theme="neo-brutalism"] .toast-item .text-red-500 { color:#B3001B !important; }
   html[data-theme="neo-brutalism"] .toast-item .text-yellow-500 { color:#7A5A00 !important; }
   html[data-theme="neo-brutalism"] .toast-item .text-\[\#A3E635\] { color:#0B4D2C !important; }
+
+  /* ===== Mobile Sidebar index.html ===== */
+  #mobileSidebar { transition: transform 0.3s ease; }
+  #sidebarOverlay { transition: opacity 0.3s ease; }
+
+  @media (max-width: 768px) {
+    #desktopHeaderExtras { display: none !important; }
+    #hamburgerBtn { display: flex !important; }
+  }
+
+  /* ===== Neo-Brutalism Mobile Sidebar ===== */
+  html[data-theme="neo-brutalism"] #mobileSidebar { background: #FFFDF5 !important; border-left: 3px solid #000 !important; }
+  html[data-theme="neo-brutalism"] #mobileSidebar .btn-lime { background:#FFE600 !important; color:#111 !important; border:2px solid #000 !important; box-shadow:3px 3px 0 #000 !important; }
 </style>
 </head>
 <body class="font-grotesk min-h-screen">
@@ -106,18 +119,42 @@ tailwind.config = {
         <p class="text-[11px] text-muted font-mono">ROBUX TOP-UP • INSTANT • 24/7</p>
       </div>
     </div>
-    <div class="flex items-center gap-3">
+    <div id="desktopHeaderExtras" class="flex items-center gap-3">
       <button id="themeToggle" title="Ganti tema" class="text-xs font-mono font-bold text-lime border border-lime/40 bg-lime/10 hover:bg-lime/20 rounded-lg px-3 py-2 transition">🌙 DARK</button>
       <button id="cekInvoiceNav" class="text-xs font-mono font-bold text-lime border border-lime/40 bg-lime/10 hover:bg-lime/20 rounded-lg px-3 py-2 transition">🧾 CEK INVOICE</button>
-      <div id="visitsBadge" class="hidden sm:flex items-center gap-2 text-xs font-mono text-muted whitespace-nowrap">
-        <span class="w-2 h-2 rounded-full bg-lime status-dot"></span> 👁 <span id="visitsCount">…</span> KUNJUNGAN
-      </div>
       <a id="authGuest" href="login.html" class="hidden text-xs font-mono font-bold text-lime border border-lime/40 bg-lime/10 hover:bg-lime/20 rounded-lg px-3 py-2 transition whitespace-nowrap">MASUK / DAFTAR</a>
       <button id="authUser" title="Dashboard akun kamu" class="hidden items-center gap-1.5 text-xs font-mono font-bold text-lime border border-lime/40 bg-lime/10 hover:bg-lime/20 rounded-lg px-3 py-2 transition whitespace-nowrap overflow-visible flex-shrink-0"><span aria-hidden="true">👤</span><span id="authUserName" class="overflow-hidden text-ellipsis"></span></button>
       <a id="authDev" href="developer.html" class="hidden text-xs font-mono font-bold text-lime border border-lime/40 bg-lime/10 hover:bg-lime/20 rounded-lg px-3 py-2 transition whitespace-nowrap">⚡ DEVELOPER</a>
     </div>
+    <button id="hamburgerBtn" class="hidden items-center justify-center w-10 h-10 rounded-lg border border-lime/40 bg-lime/10 text-lime font-mono font-bold text-lg transition hover:bg-lime/20">☰</button>
   </div>
 </header>
+
+<!-- Slide-over Mobile Sidebar (index) -->
+<div id="sidebarOverlay" class="fixed inset-0 z-[45] hidden bg-black/60 backdrop-blur-sm"></div>
+<aside id="mobileSidebar" class="fixed top-0 right-0 z-[46] h-full w-72 max-w-[85vw] bg-card border-l border-line shadow-2xl flex flex-col translate-x-full" style="transition:transform 0.3s ease;">
+  <div class="flex items-center justify-between px-4 py-4 border-b border-line">
+    <div class="flex items-center gap-2">
+      <div class="w-8 h-8 rounded-lg bg-lime grid place-items-center font-mono font-bold text-base text-base">J</div>
+      <span class="font-bold text-sm">JAYYSTOREE</span>
+    </div>
+    <button id="sidebarCloseBtn" class="text-muted hover:text-white text-xl leading-none px-1">×</button>
+  </div>
+  <div class="flex-1 overflow-y-auto px-4 py-4 space-y-3">
+    <!-- Profil user / link developer -->
+    <div id="sidebarUserInfo" class="rounded-xl border border-line bg-base p-3 space-y-1 hidden">
+      <p class="text-[10px] text-muted font-mono">AKUN SAYA</p>
+      <p id="sidebarUserName" class="text-sm font-bold truncate">—</p>
+      <p id="sidebarUserEmail" class="text-xs text-lime font-mono truncate">—</p>
+    </div>
+    <a id="sidebarGuestLink" href="login.html" class="hidden block text-xs font-mono font-bold text-lime border border-lime/40 bg-lime/10 hover:bg-lime/20 rounded-lg px-3 py-3 transition">MASUK / DAFTAR</a>
+    <button id="sidebarDashboardBtn" class="hidden w-full text-left text-xs font-mono font-bold text-lime border border-lime/40 bg-lime/10 hover:bg-lime/20 rounded-lg px-3 py-3 transition">👤 RIWAYAT PESANAN</button>
+    <a id="sidebarDevLink" href="developer.html" class="hidden block text-xs font-mono font-bold text-lime border border-lime/40 bg-lime/10 hover:bg-lime/20 rounded-lg px-3 py-3 transition">⚡ DEVELOPER DASHBOARD</a>
+    <button id="sidebarCekInvoice" class="w-full text-left text-xs font-mono font-bold text-lime border border-lime/40 bg-lime/10 hover:bg-lime/20 rounded-lg px-3 py-3 transition">🧾 CEK INVOICE</button>
+    <button id="sidebarThemeToggle" class="w-full text-left text-xs font-mono font-bold text-lime border border-lime/40 bg-lime/10 hover:bg-lime/20 rounded-lg px-3 py-3 transition">🌙 DARK</button>
+    <button id="sidebarLogoutBtn" class="hidden w-full text-left text-xs font-mono font-bold border border-red-500/50 text-red-400 hover:bg-red-500/10 rounded-lg px-3 py-3 transition">Logout</button>
+  </div>
+</aside>
 
 <main class="max-w-5xl mx-auto px-4 py-8 space-y-6">
 
@@ -201,14 +238,30 @@ tailwind.config = {
       <div class="flex justify-between"><span class="text-muted">Robux</span><span id="sumRobux">—</span></div>
       <div class="flex justify-between"><span class="text-muted">Harga</span><span id="sumRate">—</span></div>
       <div id="sumEmailRow" class="hidden justify-between gap-4"><span class="text-muted shrink-0">Email</span><span id="sumEmail" class="text-lime truncate"></span></div>
+      <div id="sumPromoRow" class="hidden justify-between gap-4"><span class="text-muted shrink-0">Kode Promo</span><span id="sumPromoCode" class="text-lime font-bold"></span></div>
+      <div id="sumDiscountRow" class="hidden justify-between gap-4"><span class="text-muted shrink-0">Diskon</span><span id="sumDiscount" class="text-green-400 font-bold">-Rp 0</span></div>
       <div class="glow-line my-2"></div>
       <div class="flex justify-between text-base"><span class="font-semibold">TOTAL</span><span id="sumTotal" class="text-lime font-bold">Rp 0</span></div>
+    </div>
+
+    <!-- Kode Promo -->
+    <div id="promoSection" class="mt-4 space-y-2">
+      <label class="text-xs font-mono text-muted">KODE PROMO (OPSIONAL)</label>
+      <div class="flex gap-2">
+        <input id="promoInput" type="text" placeholder="FLASHSALE50" autocomplete="off"
+          class="flex-1 bg-base border border-line rounded-lg px-4 py-3 text-sm font-mono uppercase placeholder:text-muted/60 transition">
+        <button id="promoApplyBtn" class="btn-lime font-semibold text-sm rounded-lg px-5 py-3">PAKAI</button>
+      </div>
+      <p id="promoMsg" class="hidden text-xs font-mono leading-relaxed"></p>
     </div>
     <button id="payBtn" disabled class="btn-lime w-full mt-4 font-bold rounded-lg py-4 text-base">LANJUT PEMBAYARAN →</button>
   </section>
 
   <footer class="pt-4 pb-28 sm:pb-24 text-center text-xs text-muted space-y-2">
     <div class="glow-line mb-4"></div>
+    <div id="visitsBadge" class="flex items-center justify-center gap-2 font-mono text-muted">
+      <span class="w-2 h-2 rounded-full bg-lime status-dot"></span> 👁 <span id="visitsCount">…</span> KUNJUNGAN
+    </div>
     <p>© 2026 Jayys Storee — Top-Up Robux tercepat se-Rumput Tetangga.</p>
   </footer>
 </main>
@@ -262,12 +315,17 @@ tailwind.config = {
       <div class="scan-line"></div>
       <a href="qris.jpg" download="QRIS-Jayys-Storee.jpg" class="block text-center mt-2 border border-line hover:border-lime/60 text-lime font-mono text-xs rounded-lg py-2 transition">⬇ Download QRIS</a>
     </div>
-    <div class="qris-content rounded-xl border border-lime/30 bg-lime/5 p-4 flex items-center justify-between">
-      <div>
-        <p class="text-xs text-muted">TOTAL PEMBAYARAN</p>
-        <p id="modalTotal" class="font-mono font-bold text-lime text-xl"></p>
+    <div class="qris-content rounded-xl border border-lime/30 bg-lime/5 p-4 space-y-1">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-xs text-muted">TOTAL PEMBAYARAN</p>
+          <p id="modalTotal" class="font-mono font-bold text-lime text-xl"></p>
+        </div>
+        <button id="copyNominal" class="btn-lime text-xs font-bold rounded-lg px-3 py-2">COPY NOMINAL</button>
       </div>
-      <button id="copyNominal" class="btn-lime text-xs font-bold rounded-lg px-3 py-2">COPY NOMINAL</button>
+      <div id="modalPromoRow" class="hidden pt-1 border-t border-lime/20">
+        <p class="text-[11px] text-muted font-mono">Kode: <span id="modalPromoCode" class="text-lime font-bold"></span> — Diskon: <span id="modalDiscount" class="text-green-400 font-bold"></span></p>
+      </div>
     </div>
     <ol class="qris-content text-xs text-muted space-y-1.5 list-decimal list-inside font-mono">
       <li>Buka aplikasi e-wallet atau M-Banking kamu.</li>
@@ -305,6 +363,8 @@ tailwind.config = {
         <div class="flex justify-between"><span class="text-muted">Username</span><span id="successUser" class="text-white"></span></div>
         <div class="flex justify-between"><span class="text-muted">Robux</span><span id="successRobux" class="text-white"></span></div>
         <div class="flex justify-between"><span class="text-muted">Opsi Email Ortu</span><span id="successEmailOrtu"></span></div>
+        <div id="successPromoRow" class="hidden justify-between"><span class="text-muted">Kode Promo</span><span id="successPromoCode" class="text-lime"></span></div>
+        <div id="successDiscountRow" class="hidden justify-between"><span class="text-muted">Diskon</span><span id="successDiscountAmt" class="text-green-400 font-bold"></span></div>
         <div class="flex justify-between"><span class="text-muted">Total Pembayaran</span><span id="successTotal" class="text-lime font-bold"></span></div>
         <div class="flex justify-between"><span class="text-muted">Status</span><span class="text-yellow-400 font-bold">Perlu Dicek</span></div>
       </div>
@@ -389,6 +449,8 @@ let currentUser = null; // diisi oleh initAuth()
 
 const LS_KEY = 'jayys_storee_cfg';
 let state = { username: null, robux: null };
+let appliedPromoCode = null;
+let appliedDiscount = 0;
 
 function loadCfg() {
   try {
@@ -489,8 +551,11 @@ function updateOrder(robux) {
   $('sumUser').textContent = state.username || '—';
   $('sumRobux').textContent = robux.toLocaleString('id-ID') + ' R$';
   $('sumRate').textContent = rp(CFG.PRICE_PER_100) + ' / 100 R$';
-  const total = priceOf(robux);
-  $('sumTotal').textContent = rp(total);
+  if (appliedPromoCode) reapplyPromo();
+  else {
+    const total = priceOf(robux);
+    $('sumTotal').textContent = rp(total);
+  }
   $('payBtn').disabled = false;
 }
 
@@ -501,6 +566,82 @@ $('customBtn').addEventListener('click', () => {
   }
   document.querySelectorAll('.pkg').forEach(p => p.classList.remove('active'));
   updateOrder(v);
+});
+
+/* ---------- Promo Code ---------- */
+function promoMsg(text, isError) {
+  const el = $('promoMsg');
+  el.textContent = text;
+  el.className = 'text-xs font-mono leading-relaxed ' + (isError ? 'text-red-400' : 'text-green-400');
+  el.classList.remove('hidden');
+}
+
+function clearPromo() {
+  appliedPromoCode = null;
+  appliedDiscount = 0;
+  $('sumPromoRow').classList.add('hidden');
+  $('sumDiscountRow').classList.add('hidden');
+  $('promoMsg').classList.add('hidden');
+  $('promoInput').disabled = false;
+  $('promoApplyBtn').textContent = 'PAKAI';
+  $('promoApplyBtn').className = 'btn-lime font-semibold text-sm rounded-lg px-5 py-3';
+  if (state.robux) $('sumTotal').textContent = rp(priceOf(state.robux));
+}
+
+function reapplyPromo() {
+  if (!appliedPromoCode || !state.robux) return;
+  const subtotal = priceOf(state.robux);
+  const disc = Math.max(0, Math.min(subtotal, appliedDiscount));
+  const total = Math.max(0, subtotal - disc);
+  $('sumDiscountRow').classList.remove('hidden');
+  $('sumDiscountRow').classList.add('flex');
+  $('sumDiscount').textContent = '-' + rp(disc);
+  $('sumTotal').textContent = rp(total);
+}
+
+$('promoApplyBtn').addEventListener('click', async () => {
+  if (appliedPromoCode) { clearPromo(); return; }
+  const code = $('promoInput').value.trim().toUpperCase();
+  if (!code) return promoMsg('Masukkan kode promo dulu.', true);
+  if (!state.robux) return promoMsg('Pilih paket Robux dulu.', true);
+  if (!supabaseClient) return promoMsg('Database tidak terhubung.', true);
+  $('promoApplyBtn').disabled = true;
+  $('promoApplyBtn').textContent = '...';
+  try {
+    const { data, error } = await supabaseClient.from('promo_codes')
+      .select('*').ilike('code', code).maybeSingle();
+    if (error) throw error;
+    if (!data) return promoMsg('Kode promo tidak ditemukan.', true);
+    if (!data.is_active) return promoMsg('Kode promo tidak aktif.', true);
+    if (data.expires_at && new Date(data.expires_at) <= new Date())
+      return promoMsg('Kode promo sudah kadaluarsa.', true);
+    if (data.used_count >= data.quota)
+      return promoMsg('Kuota kode promo sudah habis.', true);
+    // Promo valid
+    const subtotal = priceOf(state.robux);
+    let disc = 0;
+    if (data.discount_type === 'percent') disc = Math.round(subtotal * data.discount_value / 100);
+    else disc = data.discount_value;
+    disc = Math.min(disc, subtotal);
+    const total = Math.max(0, subtotal - disc);
+    appliedPromoCode = data.code;
+    appliedDiscount = disc;
+    $('sumPromoRow').classList.remove('hidden');
+    $('sumPromoRow').classList.add('flex');
+    $('sumPromoCode').textContent = data.code;
+    $('sumDiscountRow').classList.remove('hidden');
+    $('sumDiscountRow').classList.add('flex');
+    $('sumDiscount').textContent = '-' + rp(disc);
+    $('sumTotal').textContent = rp(total);
+    promoMsg('✓ Kode ' + data.code + ' berhasil dipakai! Hemat ' + rp(disc), false);
+    $('promoInput').disabled = true;
+    $('promoApplyBtn').textContent = '✕ HAPUS';
+    $('promoApplyBtn').className = 'border border-red-500/50 text-red-400 hover:bg-red-500/10 font-semibold text-sm rounded-lg px-5 py-3 transition';
+  } catch(e) {
+    promoMsg('Gagal cek kode promo: ' + (e.message || e), true);
+  } finally {
+    $('promoApplyBtn').disabled = false;
+  }
 });
 
 /* ---------- Step 1: tombol clear username ---------- */
@@ -649,7 +790,9 @@ const EMAIL_ORTU_FEE = 3000;
 function openModal(id) { $(id).classList.remove('hidden'); $(id).classList.add('flex'); }
 
 function currentTotal() {
-  return priceOf(state.robux) + ($('emailOrtuCheck') && $('emailOrtuCheck').checked ? EMAIL_ORTU_FEE : 0);
+  const subtotal = priceOf(state.robux);
+  const ortuFee = ($('emailOrtuCheck') && $('emailOrtuCheck').checked ? EMAIL_ORTU_FEE : 0);
+  return Math.max(0, subtotal - appliedDiscount) + ortuFee;
 }
 
 $('payBtn').addEventListener('click', () => {
@@ -670,6 +813,14 @@ $('termsAgreeBtn').addEventListener('click', () => {
   closeModal('termsModal');
   const total = currentTotal();
   $('modalTotal').textContent = rp(total);
+  // Tampilkan info diskon di modal QRIS jika ada kode promo
+  if (appliedPromoCode && appliedDiscount > 0) {
+    $('modalPromoRow').classList.remove('hidden');
+    $('modalPromoCode').textContent = appliedPromoCode;
+    $('modalDiscount').textContent = '-' + rp(appliedDiscount);
+  } else {
+    $('modalPromoRow').classList.add('hidden');
+  }
   $('proofInput').value = '';
   $('proofPreview').classList.add('hidden');
   proofFile = null;
@@ -711,12 +862,21 @@ $('waBtn').addEventListener('click', async () => {
     email: buyerEmail,
     status: 'Perlu Dicek',
     user_id: currentUser ? currentUser.id : null,
+    promo_code: appliedPromoCode || null,
+    discount_amount: appliedDiscount > 0 ? appliedDiscount : null,
   }]).select().single();
   if (orderError) {
     showToast('Gagal menyimpan pesanan ke database: ' + orderError.message, 'error');
     throw orderError;
   }
   invoice = orderData.invoice_code;
+
+  // Kurangi kuota promo code jika dipakai
+  if (appliedPromoCode) {
+    try {
+      await supabaseClient.rpc('use_promo_code', { p_code: appliedPromoCode });
+    } catch(e) { console.warn('use_promo_code RPC gagal (pesanan tetap tercatat):', e); }
+  }
 
   /* 2. Kompres + upload bukti ke Google Drive, nama file memakai kode invoice asli */
   setBtnProgress('2/3 Mengunggah bukti...');
@@ -768,8 +928,9 @@ $('waBtn').addEventListener('click', async () => {
 🧾 No. Invoice: ${invoice}
 🎮 Username Roblox: ${state.username}
 💎 Jumlah Robux: ${state.robux.toLocaleString('id-ID')} R$` +
-(useEmailOrtu ? `\n📧 Opsi Email Ortu: + Jasa Email Ortu Rp 3.000` : '') + `
-💵 Total Harga: ${rp(total)}${useEmailOrtu ? ' (+ Jasa Email Ortu Rp 3.000)' : ''}
+(useEmailOrtu ? `\n📧 Opsi Email Ortu: + Jasa Email Ortu Rp 3.000` : '') +
+(appliedPromoCode ? `\n🏷️ Kode Promo: ${appliedPromoCode} (Diskon ${rp(appliedDiscount)})` : '') + `
+💵 Total Harga: ${rp(total)}
 🔗 Bukti Transfer (Drive): ${proofUrl}
 
 Berikut saya kirimkan juga foto screenshot bukti pembayarannya:`;
@@ -802,10 +963,23 @@ function showInvoiceSuccess(invoice, total, useEmailOrtu) {
   $('successEmailOrtu').innerHTML = useEmailOrtu
     ? '<span class="text-lime">✓ Ya (+Rp 3.000)</span>'
     : '<span class="text-muted">Tidak</span>';
+  if (appliedPromoCode && appliedDiscount > 0) {
+    $('successPromoRow').classList.remove('hidden');
+    $('successPromoRow').classList.add('flex');
+    $('successPromoCode').textContent = appliedPromoCode;
+    $('successDiscountRow').classList.remove('hidden');
+    $('successDiscountRow').classList.add('flex');
+    $('successDiscountAmt').textContent = '-' + rp(appliedDiscount);
+  } else {
+    $('successPromoRow').classList.add('hidden');
+    $('successDiscountRow').classList.add('hidden');
+  }
   $('successTotal').textContent = rp(total);
   $('qrisModal').querySelectorAll('.qris-content').forEach(el => el.classList.add('hidden'));
   $('invoiceSuccess').classList.remove('hidden');
   $('successWaBtn').href = 'https://wa.me/' + CFG.WA_NUMBER + '?text=' + encodeURIComponent(lastWaMessage);
+  // Reset promo setelah berhasil dipakai
+  clearPromo();
 }
 
 $('copyInvoiceBtn').addEventListener('click', async () => {
@@ -851,6 +1025,8 @@ function applyAuthUI(user) {
     userBtn.classList.remove('hidden');
     userBtn.classList.add('flex');
   }
+  // Update sidebar
+  updateSidebarAuth(user);
   /* Email invoice terkunci mengikuti email akun login */
   const inp = $('emailInput');
   const lock = !!user;
@@ -1045,19 +1221,76 @@ $('invoiceInput').addEventListener('keydown', e => { if (e.key === 'Enter') $('i
 (function initTheme() {
   const KEY = 'jayys_theme';
   const root = document.documentElement;
-  const btn = $('themeToggle');
+  const btns = [$('themeToggle'), $('sidebarThemeToggle')];
   const apply = t => {
     if (t === 'neo-brutalism') root.setAttribute('data-theme', 'neo-brutalism');
     else root.removeAttribute('data-theme');
-    if (btn) btn.textContent = t === 'neo-brutalism' ? '⚡ BRUTAL' : '🌙 DARK';
+    btns.forEach(btn => { if (btn) btn.textContent = t === 'neo-brutalism' ? '⚡ BRUTAL' : '🌙 DARK'; });
   };
   apply(localStorage.getItem(KEY) || '');
-  if (btn) btn.addEventListener('click', () => {
-    const next = root.getAttribute('data-theme') === 'neo-brutalism' ? '' : 'neo-brutalism';
-    localStorage.setItem(KEY, next);
-    apply(next);
+  btns.forEach(btn => {
+    if (btn) btn.addEventListener('click', () => {
+      const next = root.getAttribute('data-theme') === 'neo-brutalism' ? '' : 'neo-brutalism';
+      localStorage.setItem(KEY, next);
+      apply(next);
+    });
   });
 })();
+
+/* ---------- Mobile Sidebar (index.html) ---------- */
+function openSidebar() {
+  $('sidebarOverlay').classList.remove('hidden');
+  $('mobileSidebar').style.transform = 'translateX(0)';
+}
+function closeSidebar() {
+  $('mobileSidebar').style.transform = 'translateX(100%)';
+  $('sidebarOverlay').classList.add('hidden');
+}
+
+$('hamburgerBtn').addEventListener('click', openSidebar);
+$('sidebarCloseBtn').addEventListener('click', closeSidebar);
+$('sidebarOverlay').addEventListener('click', closeSidebar);
+$('sidebarCekInvoice').addEventListener('click', () => {
+  closeSidebar();
+  $('invoiceInput').value = localStorage.getItem('jayys_last_invoice') || '';
+  $('invoiceResult').classList.add('hidden');
+  openModal('invoiceModal');
+});
+$('sidebarDashboardBtn').addEventListener('click', () => {
+  closeSidebar();
+  openUserModal();
+});
+$('sidebarLogoutBtn').addEventListener('click', async () => {
+  closeSidebar();
+  try {
+    if (supabaseClient) await supabaseClient.auth.signOut();
+    showToast('Kamu sudah logout.', 'success');
+  } catch(e) { console.error(e); }
+});
+
+function updateSidebarAuth(user) {
+  const isDev = user && isDeveloper(user.email);
+  const meta = user ? (user.user_metadata || {}) : {};
+  const name = user ? (meta.full_name || meta.name || (user.email || '').split('@')[0]) : null;
+
+  // Info panel
+  const infoBox = $('sidebarUserInfo');
+  if (user) {
+    infoBox.classList.remove('hidden');
+    $('sidebarUserName').textContent = name || '—';
+    $('sidebarUserEmail').textContent = user.email || '—';
+  } else {
+    infoBox.classList.add('hidden');
+  }
+  // Guest link
+  $('sidebarGuestLink').classList.toggle('hidden', !!user);
+  // Dashboard btn (user non-dev)
+  $('sidebarDashboardBtn').classList.toggle('hidden', !user || isDev);
+  // Dev link
+  $('sidebarDevLink').classList.toggle('hidden', !isDev);
+  // Logout
+  $('sidebarLogoutBtn').classList.toggle('hidden', !user);
+}
 
 renderPackages();
 syncFromSupabase();

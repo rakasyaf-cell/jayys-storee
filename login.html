@@ -149,6 +149,15 @@
   html[data-theme="neo-brutalism"] .pw-meter-seg.on-2 { background:#7A5A00 !important; }
   html[data-theme="neo-brutalism"] .pw-meter-seg.on-3 { background:#0B4D2C !important; }
   html[data-theme="neo-brutalism"] .pw-meter-seg.on-4 { background:#0B4D2C !important; }
+
+  /* ===== Responsif Mobile login.html ===== */
+  @media (max-width: 480px) {
+    main { padding-left: 0.75rem; padding-right: 0.75rem; padding-top: 1.5rem; padding-bottom: 1.5rem; }
+    #loginCard { padding: 1.25rem !important; }
+    #loginCard input, #loginCard button[type="submit"] { font-size: 0.875rem; }
+    #loginCard .btn-lime { padding-top: 0.875rem; padding-bottom: 0.875rem; font-size: 0.875rem; }
+    #loginCard h1 { font-size: 1.125rem; }
+  }
 </style>
 </head>
 <body class="font-grotesk min-h-screen">
@@ -203,7 +212,7 @@
       <form id="registerForm" class="hidden space-y-3" novalidate>
         <div>
           <label class="text-xs font-mono text-muted">NAMA PANGGILAN</label>
-          <input id="regName" type="text" autocomplete="nickname" placeholder="Misal: Raka"
+          <input id="regName" type="text" autocomplete="nickname" placeholder="Masukkan nama kamu"
             class="w-full bg-base border border-line rounded-lg px-4 py-3 text-sm font-mono mt-1 placeholder:text-muted/60 transition">
         </div>
         <div>

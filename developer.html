@@ -85,6 +85,17 @@
   html[data-theme="neo-brutalism"] .toast-item .text-red-500 { color:#B3001B !important; }
   html[data-theme="neo-brutalism"] .toast-item .text-yellow-500 { color:#7A5A00 !important; }
   html[data-theme="neo-brutalism"] .toast-item .text-\[\#A3E635\] { color:#0B4D2C !important; }
+
+  /* ===== Mobile Sidebar developer.html ===== */
+  #mobileSidebar { transition: transform 0.3s ease; }
+  #mobileSidebar.open { transform: translateX(0) !important; }
+  #sidebarOverlay { transition: opacity 0.3s ease; }
+
+  /* ===== Responsif developer.html ===== */
+  @media (max-width: 768px) {
+    #desktopNavBtns { display: none !important; }
+    #hamburgerBtn { display: flex !important; }
+  }
 </style>
 </head>
 <body class="font-grotesk min-h-screen">
@@ -114,19 +125,41 @@
       <div class="w-9 h-9 rounded-lg bg-lime grid place-items-center font-mono font-bold text-base text-base">D</div>
       <div>
         <h1 class="font-bold text-lg leading-tight tracking-tight">DEVELOPER <span class="text-lime">DASHBOARD</span> — JAYYS STOREE</h1>
-        <p class="text-[11px] text-muted font-mono flex items-center gap-2">
+        <p class="text-[11px] text-muted font-mono flex items-center gap-2 flex-wrap">
           <span id="devEmailBadge" class="inline-flex items-center gap-1 border border-lime/40 bg-lime/10 text-lime rounded-full px-2 py-0.5"></span>
           <span class="hidden sm:inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-lime status-dot"></span>SESI AKTIF</span>
         </p>
       </div>
     </div>
-    <div class="flex items-center gap-2">
+    <div id="desktopNavBtns" class="flex items-center gap-2">
       <a href="index.html" class="text-xs font-mono font-bold text-lime border border-lime/40 bg-lime/10 hover:bg-lime/20 rounded-lg px-3 py-2 transition">← Ke Toko</a>
       <button id="themeToggle" title="Ganti tema" class="text-xs font-mono font-bold text-lime border border-lime/40 bg-lime/10 hover:bg-lime/20 rounded-lg px-3 py-2 transition">🌙 DARK</button>
       <button id="logoutBtn" class="text-xs font-mono font-bold border border-red-500/50 text-red-400 hover:bg-red-500/10 rounded-lg px-3 py-2 transition">Logout</button>
     </div>
+    <button id="hamburgerBtn" class="hidden items-center justify-center w-10 h-10 rounded-lg border border-lime/40 bg-lime/10 text-lime font-mono font-bold text-lg transition hover:bg-lime/20">☰</button>
   </div>
 </header>
+
+<!-- Slide-over Mobile Sidebar (developer) -->
+<div id="sidebarOverlay" class="fixed inset-0 z-[45] hidden bg-black/60 backdrop-blur-sm"></div>
+<aside id="mobileSidebar" class="fixed top-0 right-0 z-[46] h-full w-72 max-w-[85vw] bg-card border-l border-line shadow-2xl flex flex-col translate-x-full">
+  <div class="flex items-center justify-between px-4 py-4 border-b border-line">
+    <div class="flex items-center gap-2">
+      <div class="w-8 h-8 rounded-lg bg-lime grid place-items-center font-mono font-bold text-base text-base">D</div>
+      <span class="font-bold text-sm">DEVELOPER</span>
+    </div>
+    <button id="sidebarCloseBtn" class="text-muted hover:text-white text-xl leading-none px-1">×</button>
+  </div>
+  <div class="flex-1 overflow-y-auto px-4 py-4 space-y-3">
+    <div class="rounded-xl border border-line bg-base p-3 space-y-1">
+      <p class="text-[10px] text-muted font-mono">AKUN DEVELOPER</p>
+      <p id="sidebarDevEmail" class="text-xs font-mono text-lime break-all">—</p>
+    </div>
+    <a href="index.html" class="block text-xs font-mono font-bold text-lime border border-lime/40 bg-lime/10 hover:bg-lime/20 rounded-lg px-3 py-3 transition">← Ke Toko</a>
+    <button id="sidebarThemeToggle" class="w-full text-left text-xs font-mono font-bold text-lime border border-lime/40 bg-lime/10 hover:bg-lime/20 rounded-lg px-3 py-3 transition">🌙 DARK</button>
+    <button id="sidebarLogoutBtn" class="w-full text-left text-xs font-mono font-bold border border-red-500/50 text-red-400 hover:bg-red-500/10 rounded-lg px-3 py-3 transition">Logout</button>
+  </div>
+</aside>
 
 <main class="max-w-6xl mx-auto px-4 py-8 space-y-6">
 
@@ -198,6 +231,63 @@
         </thead>
         <tbody id="ordersBody">
           <tr><td colspan="10" class="py-6 text-center text-muted">Memuat pesanan...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="glow-line"></div>
+
+  <!-- Kelola Kode Diskon / Flash Sale -->
+  <section class="rounded-2xl border border-line bg-card p-5 sm:p-6">
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="font-semibold text-lg">KELOLA KODE DISKON &amp; FLASHSALE <span class="text-xs text-muted font-mono">(promo_codes)</span></h2>
+      <button id="refreshPromos" class="text-xs font-mono text-lime hover:underline">↻ Refresh</button>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div>
+        <label class="text-xs font-mono text-muted">KODE PROMO</label>
+        <input id="promoCodeInput" type="text" placeholder="FLASHSALE50" autocomplete="off"
+          class="w-full bg-base border border-line rounded-lg px-4 py-3 font-mono text-sm mt-1 uppercase placeholder:text-muted/60 transition">
+      </div>
+      <div>
+        <label class="text-xs font-mono text-muted">BERLAKU SAMPAI KAPAN</label>
+        <input id="promoExpiryInput" type="datetime-local"
+          class="w-full bg-base border border-line rounded-lg px-4 py-3 font-mono text-sm mt-1 transition">
+      </div>
+      <div>
+        <label class="text-xs font-mono text-muted">KUOTA FLASH SALE</label>
+        <input id="promoQuotaInput" type="number" min="1" placeholder="Jumlah kode bisa dipakai"
+          class="w-full bg-base border border-line rounded-lg px-4 py-3 font-mono text-sm mt-1 transition">
+      </div>
+      <div>
+        <label class="text-xs font-mono text-muted">TIPE &amp; NILAI DISKON</label>
+        <div class="flex gap-2 mt-1">
+          <select id="promoTypeSelect" class="bg-base border border-line rounded-lg px-3 py-3 font-mono text-xs">
+            <option value="percent">Persen (%)</option>
+            <option value="fixed">Nominal Rupiah (Rp)</option>
+          </select>
+          <input id="promoValueInput" type="number" min="0" placeholder="Nilai diskon"
+            class="flex-1 bg-base border border-line rounded-lg px-4 py-3 font-mono text-sm transition">
+        </div>
+      </div>
+    </div>
+    <button id="createPromoBtn" class="btn-lime w-full sm:w-auto mt-4 font-bold rounded-lg py-3 px-6 text-sm">BUAT KODE DISKON</button>
+
+    <div class="mt-6 overflow-x-auto">
+      <table class="w-full text-xs font-mono">
+        <thead>
+          <tr class="text-muted text-left border-b border-line">
+            <th class="py-2 pr-3">Kode</th>
+            <th class="py-2 pr-3">Potongan</th>
+            <th class="py-2 pr-3">Terpakai</th>
+            <th class="py-2 pr-3">Masa Berlaku</th>
+            <th class="py-2 pr-3">Status</th>
+            <th class="py-2">Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="promosBody">
+          <tr><td colspan="6" class="py-6 text-center text-muted">Memuat kode promo...</td></tr>
         </tbody>
       </table>
     </div>
@@ -293,6 +383,8 @@ async function guard() {
     const email = (session.user && session.user.email || '').toLowerCase();
     if (!DEVELOPER_EMAILS.includes(email)) { showDenied(); return false; }
     $('devEmailBadge').textContent = '⌨ ' + email;
+    const sidebarEmail = $('sidebarDevEmail');
+    if (sidebarEmail) sidebarEmail.textContent = email;
     $('guardScreen').classList.add('hidden');
     $('dashboard').classList.remove('hidden');
     return true;
@@ -482,28 +574,159 @@ $('refreshStats').addEventListener('click', loadStats);
 $('logoutBtn').addEventListener('click', doLogout);
 $('guardLogout').addEventListener('click', doLogout);
 
+/* ---------- Sidebar Mobile ---------- */
+function openSidebar() {
+  $('sidebarOverlay').classList.remove('hidden');
+  const sb = $('mobileSidebar');
+  sb.style.transform = 'translateX(0)';
+}
+function closeSidebar() {
+  $('mobileSidebar').style.transform = 'translateX(100%)';
+  $('sidebarOverlay').classList.add('hidden');
+}
+$('hamburgerBtn').addEventListener('click', openSidebar);
+$('sidebarCloseBtn').addEventListener('click', closeSidebar);
+$('sidebarOverlay').addEventListener('click', closeSidebar);
+$('sidebarLogoutBtn').addEventListener('click', () => { closeSidebar(); doLogout(); });
+
 (function initTheme() {
   const KEY = 'jayys_theme';
   const root = document.documentElement;
-  const btn = $('themeToggle');
+  const btns = [$('themeToggle'), $('sidebarThemeToggle')];
   const apply = t => {
     if (t === 'neo-brutalism') root.setAttribute('data-theme', 'neo-brutalism');
     else root.removeAttribute('data-theme');
-    if (btn) btn.textContent = t === 'neo-brutalism' ? '⚡ BRUTAL' : '🌙 DARK';
+    btns.forEach(btn => { if (btn) btn.textContent = t === 'neo-brutalism' ? '⚡ BRUTAL' : '🌙 DARK'; });
   };
   apply(localStorage.getItem(KEY) || '');
-  if (btn) btn.addEventListener('click', () => {
-    const next = root.getAttribute('data-theme') === 'neo-brutalism' ? '' : 'neo-brutalism';
-    localStorage.setItem(KEY, next);
-    apply(next);
+  btns.forEach(btn => {
+    if (btn) btn.addEventListener('click', () => {
+      const next = root.getAttribute('data-theme') === 'neo-brutalism' ? '' : 'neo-brutalism';
+      localStorage.setItem(KEY, next);
+      apply(next);
+    });
   });
 })();
+
+/* ---------- Promo Codes ---------- */
+$('promoCodeInput').addEventListener('input', function() {
+  this.value = this.value.toUpperCase();
+});
+
+async function loadPromos() {
+  const body = $('promosBody');
+  body.innerHTML = '<tr><td colspan="6" class="py-6 text-center text-muted">Memuat kode promo...</td></tr>';
+  if (!supabaseClient) return showToast('Supabase tidak terhubung.', 'error');
+  try {
+    const { data, error } = await supabaseClient.from('promo_codes')
+      .select('*').order('created_at', { ascending: false });
+    if (error) throw error;
+    renderPromos(data || []);
+  } catch(e) {
+    body.innerHTML = '<tr><td colspan="6" class="py-6 text-center text-red-400">Gagal memuat: ' + esc(e.message || e) + '</td></tr>';
+  }
+}
+
+function renderPromos(list) {
+  const body = $('promosBody');
+  if (!list.length) {
+    body.innerHTML = '<tr><td colspan="6" class="py-6 text-center text-muted">Belum ada kode promo.</td></tr>';
+    return;
+  }
+  const now = new Date();
+  body.innerHTML = list.map(p => {
+    const isExpired = p.expires_at && new Date(p.expires_at) <= now;
+    const isOut = p.used_count >= p.quota;
+    let statusLabel, statusClass;
+    if (!p.is_active || isExpired) {
+      statusLabel = isExpired ? 'Kadaluarsa' : 'Nonaktif';
+      statusClass = 'border-red-500/50 bg-red-500/10 text-red-400';
+    } else if (isOut) {
+      statusLabel = 'Habis';
+      statusClass = 'border-yellow-500/50 bg-yellow-500/10 text-yellow-400';
+    } else {
+      statusLabel = 'Aktif';
+      statusClass = 'border-green-500/50 bg-green-500/10 text-green-400';
+    }
+    const potongan = p.discount_type === 'percent'
+      ? p.discount_value + '%'
+      : 'Rp ' + Number(p.discount_value).toLocaleString('id-ID');
+    const expiry = p.expires_at
+      ? new Date(p.expires_at).toLocaleString('id-ID')
+      : '—';
+    return `
+    <tr class="border-b border-line/60 hover:bg-lime/5">
+      <td class="py-2.5 pr-3 font-bold text-lime whitespace-nowrap">${esc(p.code)}</td>
+      <td class="py-2.5 pr-3 whitespace-nowrap">${esc(potongan)}</td>
+      <td class="py-2.5 pr-3 whitespace-nowrap">${Number(p.used_count||0)}/${Number(p.quota||0)}</td>
+      <td class="py-2.5 pr-3 whitespace-nowrap text-muted">${esc(expiry)}</td>
+      <td class="py-2.5 pr-3 whitespace-nowrap"><span class="border rounded-full px-2 py-0.5 ${statusClass}">${statusLabel}</span></td>
+      <td class="py-2.5">
+        <button onclick="deletePromo('${esc(p.code)}')" class="text-red-400 hover:bg-red-500/10 border border-red-500/40 rounded-md px-2 py-1 text-[11px]">Hapus</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+$('createPromoBtn').addEventListener('click', async () => {
+  const code = $('promoCodeInput').value.trim().toUpperCase();
+  const expiresAt = $('promoExpiryInput').value;
+  const quota = parseInt($('promoQuotaInput').value, 10);
+  const discountType = $('promoTypeSelect').value;
+  const discountValue = parseFloat($('promoValueInput').value);
+  if (!code) return showToast('Kode promo tidak boleh kosong.', 'error');
+  if (!expiresAt) return showToast('Tanggal kadaluarsa wajib diisi.', 'error');
+  if (!quota || quota < 1) return showToast('Kuota minimal 1.', 'error');
+  if (isNaN(discountValue) || discountValue <= 0) return showToast('Nilai diskon tidak valid.', 'error');
+  if (discountType === 'percent' && discountValue > 100) return showToast('Diskon persen maksimal 100%.', 'error');
+  const btn = $('createPromoBtn');
+  btn.disabled = true;
+  btn.textContent = 'MEMBUAT...';
+  try {
+    if (!supabaseClient) throw new Error('Supabase tidak terhubung');
+    const { error } = await supabaseClient.from('promo_codes').insert([{
+      code,
+      expires_at: new Date(expiresAt).toISOString(),
+      quota,
+      discount_type: discountType,
+      discount_value: discountValue,
+      used_count: 0,
+      is_active: true,
+    }]);
+    if (error) throw error;
+    showToast('Kode promo ' + code + ' berhasil dibuat!', 'success');
+    $('promoCodeInput').value = '';
+    $('promoExpiryInput').value = '';
+    $('promoQuotaInput').value = '';
+    $('promoValueInput').value = '';
+    await loadPromos();
+  } catch(e) {
+    showToast('Gagal membuat kode promo: ' + (e.message || e), 'error');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'BUAT KODE DISKON';
+  }
+});
+
+window.deletePromo = async function(code) {
+  if (!confirm('Hapus kode promo ' + code + '? Tindakan ini tidak bisa dibatalkan.')) return;
+  try {
+    const { error } = await supabaseClient.from('promo_codes').delete().ilike('code', code);
+    if (error) throw error;
+    showToast('Kode promo ' + code + ' dihapus.', 'success');
+    await loadPromos();
+  } catch(e) {
+    showToast('Gagal menghapus kode promo: ' + (e.message || e), 'error');
+  }
+};
+
+$('refreshPromos').addEventListener('click', loadPromos);
 
 /* ---------- Init ---------- */
 (async function init() {
   const ok = await guard();
   if (!ok) return;
-  await Promise.all([loadStats(), loadSettings(), loadOrders()]);
+  await Promise.all([loadStats(), loadSettings(), loadOrders(), loadPromos()]);
 })();
 </script>
 </body>
