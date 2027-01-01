@@ -99,7 +99,9 @@
 
   /* ===== Polkadot background Neo-Brutalism ===== */
   html[data-theme="neo-brutalism"] body {
-    background-image: radial-gradient(#000000 1.25px, transparent 1.25px) !important;
+    background-color: #FAF7F0 !important;
+    color: #09090B !important;
+    background-image: radial-gradient(#000000 1.3px, transparent 1.3px) !important;
     background-size: 20px 20px !important;
   }
   html[data-theme="neo-brutalism"] ::selection { background:#FFE600; color:#000; }
@@ -113,7 +115,9 @@
   html[data-theme="neo-brutalism"] .rounded-lg { border-radius:6px !important; }
   html[data-theme="neo-brutalism"] .rounded-md { border-radius:6px !important; }
   html[data-theme="neo-brutalism"] .rounded-full { border-radius:0 !important; }
-  html[data-theme="neo-brutalism"] .text-lime, html[data-theme="neo-brutalism"] .text-white { color:#111111 !important; }
+  html[data-theme="neo-brutalism"] h1 { color:#09090B !important; }
+  html[data-theme="neo-brutalism"] h1 span { color:#09090B !important; }
+  html[data-theme="neo-brutalism"] .text-lime, html[data-theme="neo-brutalism"] .text-white { color:#09090B !important; }
   html[data-theme="neo-brutalism"] .text-muted { color:#55504A !important; }
   html[data-theme="neo-brutalism"] .text-yellow-400 { color:#7A5A00 !important; }
   html[data-theme="neo-brutalism"] .text-green-400 { color:#0B4D2C !important; }
@@ -323,6 +327,7 @@ function showToast(message, type = 'warning') {
 /* ---------- 3D Tilt smooth (rAF + lerp) + Spotlight ---------- */
 (function initTilt() {
   const scene = document.querySelector('.tilt-scene');
+  const stage = document.querySelector('main') || scene;
   const card = $('loginCard');
   const spotlight = $('cardSpotlight');
   const MAX_DEG = 13;
@@ -344,22 +349,22 @@ function showToast(message, type = 'warning') {
     spotY = ((clientY - cr.top) / cr.height) * 100;
   }
 
-  scene.addEventListener('mousemove', e => {
+  stage.addEventListener('mousemove', e => {
     pointerInside = true;
     if (!locked) pointToTilt(e.clientX, e.clientY);
   });
-  scene.addEventListener('mouseleave', () => {
+  stage.addEventListener('mouseleave', () => {
     pointerInside = false;
     targetRX = 0; targetRY = 0;
     spotX = 50; spotY = 50;
   });
-  scene.addEventListener('touchmove', e => {
+  stage.addEventListener('touchmove', e => {
     if (locked) return;
     pointerInside = true;
     const t = e.touches[0];
     if (t) pointToTilt(t.clientX, t.clientY);
   }, { passive: true });
-  scene.addEventListener('touchend', () => {
+  stage.addEventListener('touchend', () => {
     pointerInside = false;
     targetRX = 0; targetRY = 0;
     spotX = 50; spotY = 50;

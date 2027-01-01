@@ -193,7 +193,7 @@ tailwind.config = {
       <span class="w-8 h-8 rounded-lg bg-lime/10 border border-lime/40 text-lime font-mono font-bold grid place-items-center text-sm">04</span>
       <div>
         <h2 class="font-semibold text-lg">Ringkasan & Pembayaran</h2>
-        <p class="text-xs text-muted">QRIS ALL PAYMENT — scan, bayar, kirim bukti via .</p>
+        <p class="text-xs text-muted">QRIS ALL PAYMENT — scan, bayar, kirim bukti via WhatsApp.</p>
       </div>
     </div>
     <div class="rounded-xl border border-line bg-base p-4 font-mono text-sm space-y-2">
@@ -285,7 +285,7 @@ tailwind.config = {
     </div>
     <button id="waBtn" disabled
       class="qris-content w-full text-center bg-zinc-700 text-zinc-400 cursor-not-allowed font-bold rounded-lg py-3.5 text-sm transition">
-      ✓ KONFIRMASI & KIRIM BUKTI KE 
+      ✓ KONFIRMASI & KIRIM BUKTI VIA WHATSAPP
     </button>
     <p id="waHint" class="qris-content text-[11px] text-muted font-mono text-center">Upload screenshot bukti transfer dulu untuk mengaktifkan tombol ini.</p>
     <!-- Kartu Invoice Berhasil (muncul setelah upload sukses) -->
@@ -309,7 +309,7 @@ tailwind.config = {
         <div class="flex justify-between"><span class="text-muted">Status</span><span class="text-yellow-400 font-bold">Perlu Dicek</span></div>
       </div>
       <p class="text-[11px] text-muted text-center">⚠ Simpan kode invoice di atas untuk mengecek status top-up kamu kapan saja.</p>
-      <a id="successWaBtn" href="#" target="_blank" rel="noopener noreferrer" class="w-full flex items-center justify-center gap-2 text-center bg-[#25D366] hover:brightness-110 active:scale-[.98] transition text-black font-bold rounded-lg py-4 text-sm">LANJUT KIRIM BUKTI KE →</a>
+      <a id="successWaBtn" href="#" target="_blank" rel="noopener noreferrer" class="w-full flex items-center justify-center gap-2 text-center bg-[#25D366] hover:brightness-110 active:scale-[.98] transition text-black font-bold rounded-lg py-4 text-sm">LANJUT KIRIM BUKTI VIA WHATSAPP →</a>
     </div>
   </div>
 </div>
@@ -447,7 +447,7 @@ async function syncFromSupabase() {
     const { data, error } = await supabaseClient.from('store_settings').select('*').eq('id', 1).maybeSingle();
     if (error || !data) throw error || new Error('Data tidak ditemukan');
     if (data.price_per_100) CFG.PRICE_PER_100 = Number(data.price_per_100);
-    if (data.wa_number) CFG.WA_NUMBER = String(data.wa_number);
+    if (data.wa_number && String(data.wa_number).trim()) CFG.WA_NUMBER = String(data.wa_number).trim();
     saveCfg(CFG);
     renderPackages();
     if (state.robux) updateOrder(state.robux);
@@ -598,7 +598,7 @@ $('proofInput').addEventListener('change', () => {
     reader.readAsDataURL(proofFile);
     waBtn.disabled = false;
     waBtn.className = 'w-full text-center bg-[#25D366] hover:brightness-110 active:scale-[.98] transition text-black font-bold rounded-lg py-3.5 text-sm';
-    $('waHint').textContent = 'Bukti transfer siap! Klik tombol di atas untuk konfirmasi via .';
+    $('waHint').textContent = 'Bukti transfer siap! Klik tombol di atas untuk konfirmasi via WhatsApp.';
   } else {
     $('proofPreview').classList.add('hidden');
     lockWaBtn();
@@ -609,7 +609,7 @@ function lockWaBtn() {
   const waBtn = $('waBtn');
   waBtn.disabled = true;
   waBtn.className = 'w-full text-center bg-zinc-700 text-zinc-400 cursor-not-allowed font-bold rounded-lg py-3.5 text-sm transition';
-  waBtn.textContent = '✓ KONFIRMASI & KIRIM BUKTI KE ';
+  waBtn.textContent = '✓ KONFIRMASI & KIRIM BUKTI VIA WHATSAPP';
   $('waHint').textContent = 'Upload screenshot bukti transfer dulu untuk mengaktifkan tombol ini.';
 }
 
@@ -690,7 +690,7 @@ $('waBtn').addEventListener('click', async () => {
   if (window.__waProcessing) return;
   window.__waProcessing = true;
   const waBtn = $('waBtn');
-  const waBtnOriginalText = '✓ KONFIRMASI & KIRIM BUKTI KE ';
+  const waBtnOriginalText = '✓ KONFIRMASI & KIRIM BUKTI VIA WHATSAPP';
   const useEmailOrtu = $('emailOrtuCheck').checked;
   const total = priceOf(state.robux) + (useEmailOrtu ? EMAIL_ORTU_FEE : 0);
   let success = false;
@@ -820,7 +820,9 @@ $('closeQris').addEventListener('click', () => closeModal('qrisModal'));
 $('qrisModal').addEventListener('click', e => { if (e.target === $('qrisModal')) closeModal('qrisModal'); });
 
 $('copyNominal').addEventListener('click', async () => {
-  const t = (priceOf(state.robux) + ($('emailOrtuCheck').checked ? EMAIL_ORTU_FEE : 0)).toString();
+  const ortuEl = $('emailOrtuCheck');
+  const ortuFee = ortuEl && ortuEl.checked ? EMAIL_ORTU_FEE : 0;
+  const t = (priceOf(state.robux || 0) + ortuFee).toString();
   try { await navigator.clipboard.writeText(t); } catch(e) {}
   const b = $('copyNominal');
   b.textContent = 'TERSALIN ✓';

@@ -149,17 +149,10 @@
   <!-- Pengaturan Toko -->
   <section class="rounded-2xl border border-line bg-card p-5 sm:p-6">
     <h2 class="font-semibold text-lg mb-4">Pengaturan Toko <span class="text-xs text-muted font-mono">(store_settings)</span></h2>
-    <div class="grid sm:grid-cols-2 gap-3">
-      <div>
-        <label class="text-xs font-mono text-muted">HARGA PER 100 ROBUX (Rp)</label>
-        <input id="setRate" type="number" min="1"
-          class="w-full bg-base border border-line rounded-lg px-4 py-3 font-mono text-sm mt-1">
-      </div>
-      <div>
-        <label class="text-xs font-mono text-muted">NOMOR WHATSAPP ADMIN (62...)</label>
-        <input id="setWa" type="text" inputmode="numeric"
-          class="w-full bg-base border border-line rounded-lg px-4 py-3 font-mono text-sm mt-1">
-      </div>
+    <div class="max-w-xs">
+      <label class="text-xs font-mono text-muted">HARGA PER 100 ROBUX (Rp)</label>
+      <input id="setRate" type="number" min="1"
+        class="w-full bg-base border border-line rounded-lg px-4 py-3 font-mono text-sm mt-1">
     </div>
     <div class="flex flex-col sm:flex-row gap-2 mt-4">
       <button id="saveSettings" class="btn-lime flex-1 font-bold rounded-lg py-3 text-sm">SIMPAN PENGATURAN</button>
@@ -344,7 +337,8 @@ async function loadSettings() {
     if (error) throw error;
     if (data) {
       $('setRate').value = data.price_per_100 != null ? data.price_per_100 : DEFAULTS.PRICE_PER_100;
-      $('setWa').value = data.wa_number || DEFAULTS.WA_NUMBER;
+    } else {
+      $('setRate').value = DEFAULTS.PRICE_PER_100;
     }
   } catch(e) {
     console.error(e);
@@ -353,16 +347,15 @@ async function loadSettings() {
 }
 
 $('saveSettings').addEventListener('click', async () => {
-  const rate = parseInt($('setRate').value);
-  const wa = $('setWa').value.replace(/[^0-9]/g, '');
+  const rate = parseInt($('setRate').value, 10);
   if (!rate || rate < 1) return showToast('Harga per 100 Robux tidak valid.', 'error');
-  if (!wa || wa.length < 8) return showToast('Nomor WhatsApp tidak valid.', 'error');
   const btn = $('saveSettings');
   btn.disabled = true;
   btn.textContent = 'MENYIMPAN...';
   try {
     if (!supabaseClient) throw new Error('Supabase tidak terhubung');
-    const { error } = await supabaseClient.from('store_settings').update({ price_per_100: rate, wa_number: wa }).eq('id', 1);
+    const { error } = await supabaseClient.from('store_settings')
+      .upsert({ id: 1, price_per_100: rate });
     if (error) throw error;
     showToast('Pengaturan tersimpan ke Supabase.', 'success');
   } catch(e) {
@@ -381,10 +374,9 @@ $('resetSettings').addEventListener('click', async () => {
   try {
     if (!supabaseClient) throw new Error('Supabase tidak terhubung');
     const { error } = await supabaseClient.from('store_settings')
-      .update({ price_per_100: DEFAULTS.PRICE_PER_100, wa_number: DEFAULTS.WA_NUMBER }).eq('id', 1);
+      .upsert({ id: 1, price_per_100: DEFAULTS.PRICE_PER_100 });
     if (error) throw error;
     $('setRate').value = DEFAULTS.PRICE_PER_100;
-    $('setWa').value = DEFAULTS.WA_NUMBER;
     showToast('Berhasil di-reset ke default.', 'success');
   } catch(e) {
     showToast('Gagal reset: ' + (e.message || e), 'error');
