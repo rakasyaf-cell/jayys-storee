@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Masuk — Jayys Storee</title>
+<title>Masuk — JAYYSTOREE</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23A3E635'/%3E%3Ctext x='32' y='47' text-anchor='middle' font-family='Arial,Helvetica,sans-serif' font-weight='900' font-size='42' fill='%2309090B'%3EJ%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -45,7 +45,25 @@
 
   /* ===== 3D Tilt ===== */
   .tilt-scene { perspective: 1000px; }
-  #loginCard { transform-style: preserve-3d; will-change: transform; }
+  #loginCard { transform-style: preserve-3d; will-change: transform; position: relative; }
+
+  /* ===== Spotlight / Cursor Glow ===== */
+  #cardSpotlight {
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    z-index: 2;
+    opacity: 0;
+    transition: opacity .3s ease;
+    background: radial-gradient(circle 180px at 50% 50%, rgba(250,204,21,0.35), transparent 70%);
+  }
+  html[data-theme="neo-brutalism"] #cardSpotlight {
+    background: radial-gradient(circle 180px at 50% 50%, rgba(250,204,21,0.35), transparent 70%);
+  }
+  html:not([data-theme="neo-brutalism"]) #cardSpotlight {
+    background: radial-gradient(circle 180px at 50% 50%, rgba(163,230,53,0.25), transparent 70%);
+  }
   .pw-meter-seg { height:6px; border-radius:3px; background:#27272A; transition: background .25s ease; }
   .pw-meter-seg.on-1 { background:#EF4444; }
   .pw-meter-seg.on-2 { background:#F59E0B; }
@@ -64,7 +82,26 @@
   .shake { animation: shakeCard .5s ease; }
 
   /* ===== Theme 2: Neo-Brutalism (default tetap Cyber Dark) ===== */
-  html[data-theme="neo-brutalism"] body { background:#FFFDF5; color:#111; }
+  /* ===== Input kontras Cyber Dark (default) ===== */
+  input {
+    color: #F4F4F5;
+    background: #09090B;
+  }
+  input::placeholder { color: rgba(113,113,122,0.6); }
+
+  /* ===== Input kontras Neo-Brutalism ===== */
+  html[data-theme="neo-brutalism"] input {
+    background: #FFFFFF !important;
+    border: 2px solid #000000 !important;
+    color: #09090B !important;
+  }
+  html[data-theme="neo-brutalism"] input::placeholder { color: rgba(85,80,74,0.6) !important; }
+
+  /* ===== Polkadot background Neo-Brutalism ===== */
+  html[data-theme="neo-brutalism"] body {
+    background-image: radial-gradient(#000000 1.25px, transparent 1.25px) !important;
+    background-size: 20px 20px !important;
+  }
   html[data-theme="neo-brutalism"] ::selection { background:#FFE600; color:#000; }
   html[data-theme="neo-brutalism"] .glow-line { background:#111; height:2px; }
   html[data-theme="neo-brutalism"] .bg-card, html[data-theme="neo-brutalism"] .bg-card\/60 { background:#FFFFFF !important; }
@@ -117,11 +154,13 @@
 
     <!-- ===== Kartu Login (3D tilt target) ===== -->
     <section id="loginCard" class="rounded-2xl border border-line bg-card p-6 sm:p-7 space-y-5">
+      <!-- Spotlight overlay -->
+      <div id="cardSpotlight"></div>
 
       <!-- Brand -->
       <div class="text-center space-y-2 select-none">
         <div class="w-12 h-12 mx-auto rounded-lg bg-lime grid place-items-center font-mono font-bold text-base text-base text-xl">J</div>
-        <h1 class="font-bold text-xl tracking-tight">JAYYS <span class="text-lime">STOREE</span></h1>
+        <h1 class="font-bold text-xl tracking-tight">JAYYS<span class="text-lime">STOREE</span></h1>
         <p class="text-[11px] text-muted font-mono">MASUK UNTUK LANJUT TOP-UP ROBUX</p>
       </div>
 
@@ -219,7 +258,7 @@
       </div>
     </section>
 
-    <p class="text-center text-[10px] text-muted font-mono mt-4">© 2026 JAYYS STOREE</p>
+    <p class="text-center text-[10px] text-muted font-mono mt-4">© 2026 JAYYSTOREE</p>
   </div>
 </main>
 
@@ -281,40 +320,71 @@ function showToast(message, type = 'warning') {
   setTimeout(() => toast.remove(), 4000);
 }
 
-/* ---------- 3D Tilt smooth (rAF + lerp) ---------- */
+/* ---------- 3D Tilt smooth (rAF + lerp) + Spotlight ---------- */
 (function initTilt() {
   const scene = document.querySelector('.tilt-scene');
   const card = $('loginCard');
-  const MAX_DEG = 8;
+  const spotlight = $('cardSpotlight');
+  const MAX_DEG = 13;
+  const LERP = 0.18;
   let targetRX = 0, targetRY = 0, curRX = 0, curRY = 0;
   let locked = false;
+  let spotX = 50, spotY = 50, curSpotX = 50, curSpotY = 50;
+  let pointerInside = false;
 
   function pointToTilt(clientX, clientY) {
     const r = scene.getBoundingClientRect();
-    const px = (clientX - r.left) / r.width;   // 0..1
-    const py = (clientY - r.top) / r.height;   // 0..1
-    targetRY = (px - 0.5) * 2 * MAX_DEG;       // kiri/kanan → rotateY
-    targetRX = -(py - 0.5) * 2 * MAX_DEG;      // atas/bawah → rotateX
+    const px = (clientX - r.left) / r.width;
+    const py = (clientY - r.top) / r.height;
+    targetRY = (px - 0.5) * 2 * MAX_DEG;
+    targetRX = -(py - 0.5) * 2 * MAX_DEG;
+    // spotlight position relative to card
+    const cr = card.getBoundingClientRect();
+    spotX = ((clientX - cr.left) / cr.width) * 100;
+    spotY = ((clientY - cr.top) / cr.height) * 100;
   }
 
-  scene.addEventListener('mousemove', e => { if (!locked) pointToTilt(e.clientX, e.clientY); });
-  scene.addEventListener('mouseleave', () => { targetRX = 0; targetRY = 0; });
+  scene.addEventListener('mousemove', e => {
+    pointerInside = true;
+    if (!locked) pointToTilt(e.clientX, e.clientY);
+  });
+  scene.addEventListener('mouseleave', () => {
+    pointerInside = false;
+    targetRX = 0; targetRY = 0;
+    spotX = 50; spotY = 50;
+  });
   scene.addEventListener('touchmove', e => {
     if (locked) return;
+    pointerInside = true;
     const t = e.touches[0];
     if (t) pointToTilt(t.clientX, t.clientY);
   }, { passive: true });
-  scene.addEventListener('touchend', () => { targetRX = 0; targetRY = 0; });
+  scene.addEventListener('touchend', () => {
+    pointerInside = false;
+    targetRX = 0; targetRY = 0;
+    spotX = 50; spotY = 50;
+  });
 
   // Saat fokus mengetik: kembalikan kartu ke datar (0deg) secara halus
   card.addEventListener('focusin', () => { locked = true; targetRX = 0; targetRY = 0; });
   card.addEventListener('focusout', () => { locked = false; });
 
-  const lerp = (a, b) => a + (b - a) * 0.12;
+  const lerp = (a, b, f) => a + (b - a) * f;
   (function frame() {
-    curRX = lerp(curRX, targetRX);
-    curRY = lerp(curRY, targetRY);
+    curRX = lerp(curRX, targetRX, LERP);
+    curRY = lerp(curRY, targetRY, LERP);
     card.style.transform = 'perspective(1000px) rotateX(' + curRX.toFixed(2) + 'deg) rotateY(' + curRY.toFixed(2) + 'deg)';
+
+    // spotlight follow
+    curSpotX = lerp(curSpotX, spotX, LERP);
+    curSpotY = lerp(curSpotY, spotY, LERP);
+    const theme = document.documentElement.getAttribute('data-theme');
+    const color = theme === 'neo-brutalism'
+      ? 'rgba(250,204,21,0.35)'
+      : 'rgba(163,230,53,0.25)';
+    spotlight.style.background = `radial-gradient(circle 200px at ${curSpotX.toFixed(1)}% ${curSpotY.toFixed(1)}%, ${color}, transparent 70%)`;
+    spotlight.style.opacity = (pointerInside && !locked) ? '1' : '0';
+
     requestAnimationFrame(frame);
   })();
 })();

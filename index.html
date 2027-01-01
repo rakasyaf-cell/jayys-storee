@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Jayys Storee — Top-Up Robux Cepat & Terpercaya</title>
+<title>JAYYSTOREE — Top-Up Robux Cepat & Terpercaya</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23A3E635'/%3E%3Ctext x='32' y='47' text-anchor='middle' font-family='Arial,Helvetica,sans-serif' font-weight='900' font-size='42' fill='%2309090B'%3EJ%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -102,7 +102,7 @@ tailwind.config = {
     <div class="flex items-center gap-3">
       <div class="w-9 h-9 rounded-lg bg-lime grid place-items-center font-mono font-bold text-base text-base">J</div>
       <div>
-        <h1 class="font-bold text-lg leading-tight tracking-tight">JAYYS <span class="text-lime">STOREE</span></h1>
+        <h1 class="font-bold text-lg leading-tight tracking-tight">JAYYS<span class="text-lime">STOREE</span></h1>
         <p class="text-[11px] text-muted font-mono">ROBUX TOP-UP • INSTANT • 24/7</p>
       </div>
     </div>
@@ -113,7 +113,7 @@ tailwind.config = {
         <span class="w-2 h-2 rounded-full bg-lime status-dot"></span> 👁 <span id="visitsCount">…</span> KUNJUNGAN
       </div>
       <a id="authGuest" href="login.html" class="hidden text-xs font-mono font-bold text-lime border border-lime/40 bg-lime/10 hover:bg-lime/20 rounded-lg px-3 py-2 transition whitespace-nowrap">MASUK / DAFTAR</a>
-      <button id="authUser" title="Dashboard akun kamu" class="hidden text-xs font-mono font-bold text-lime border border-lime/40 bg-lime/10 hover:bg-lime/20 rounded-lg px-3 py-2 transition max-w-[150px] truncate"></button>
+      <button id="authUser" title="Dashboard akun kamu" class="hidden items-center gap-1.5 text-xs font-mono font-bold text-lime border border-lime/40 bg-lime/10 hover:bg-lime/20 rounded-lg px-3 py-2 transition whitespace-nowrap overflow-visible flex-shrink-0"><span aria-hidden="true">👤</span><span id="authUserName" class="overflow-hidden text-ellipsis"></span></button>
       <a id="authDev" href="developer.html" class="hidden text-xs font-mono font-bold text-lime border border-lime/40 bg-lime/10 hover:bg-lime/20 rounded-lg px-3 py-2 transition whitespace-nowrap">⚡ DEVELOPER</a>
     </div>
   </div>
@@ -835,6 +835,7 @@ function applyAuthUI(user) {
   const guest = $('authGuest'), userBtn = $('authUser'), devBtn = $('authDev');
   guest.classList.add('hidden');
   userBtn.classList.add('hidden');
+  userBtn.classList.remove('flex');
   devBtn.classList.add('hidden');
   if (!user) {
     guest.classList.remove('hidden');
@@ -842,8 +843,11 @@ function applyAuthUI(user) {
     devBtn.classList.remove('hidden');
   } else {
     const meta = user.user_metadata || {};
-    userBtn.textContent = '👤 ' + (meta.full_name || meta.name || (user.email || '').split('@')[0]);
+    const name = meta.full_name || meta.name || (user.email || '').split('@')[0];
+    const nameEl = document.getElementById('authUserName');
+    if (nameEl) nameEl.textContent = name;
     userBtn.classList.remove('hidden');
+    userBtn.classList.add('flex');
   }
   /* Email invoice terkunci mengikuti email akun login */
   const inp = $('emailInput');
@@ -865,11 +869,13 @@ function applyAuthUI(user) {
 }
 
 (async function initAuth() {
-  if (!supabaseClient) { applyAuthUI(null); return; }
+  if (!supabaseClient) { applyAuthUI(null); window.location.replace('login.html'); return; }
   try {
     const { data, error } = await supabaseClient.auth.getSession();
     if (error) throw error;
-    applyAuthUI(data && data.session ? data.session.user : null);
+    const session = data && data.session;
+    if (!session) { window.location.replace('login.html'); return; }
+    applyAuthUI(session.user);
   } catch(e) {
     console.warn('Cek sesi gagal:', e);
     applyAuthUI(null);
